@@ -1,0 +1,229 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Breadcrumbs from '~/components/Breadcrumbs.astro';
+import BeachAccessBox from '~/components/BeachAccessBox.astro';
+import FAQ from '~/components/FAQ.astro';
+import AuthorByline from '~/components/AuthorByline.astro';
+import { article, faqPage, breadcrumbList } from '~/lib/schema';
+import { SITE_URL } from '~/lib/site';
+import { crumb } from '~/lib/nav';
+
+/**
+ * One page per beach.
+ *
+ * All 58 beaches carried 12 fields of verified data — ban dates, access zones,
+ * safety, parking, nearest pub, nearby cottages — but only ever appeared inside
+ * six regional listicles. Google noticed the relevance and not the focus: we
+ * ranked 56-72 for "are dogs allowed on warkworth beach" and similar, while
+ * hitting pos 9 for "plaidy beach dogs allowed year round" where the name is
+ * distinctive enough to pull a buried section up.
+ *
+ * These pages give each beach-name query a page of its own. No new research:
+ * the data, the images and the cottage funnel already existed and were already
+ * verified.
+ */
+export const getStaticPaths = (async () => {
+  const beaches = await getCollection('beaches');
+  return beaches.map((beach) => ({
+    params: { slug: beach.id.split('/').pop()! },
+    props: { beach },
+  }));
+}) satisfies GetStaticPaths;
+
+const { beach } = Astro.props;
+const d = beach.data;
+
+const slugFor = (id: string) => id.split('/').pop()!;
+const slug = slugFor(beach.id);
+
+// Region labels and the regional beach index each page belongs under.
+const REGION_LABEL: Record<string, string> = {
+  cornwall: 'Cornwall',
+  'lake-district': 'Lake District',
+  'yorkshire-dales': 'Yorkshire Dales',
+  northumberland: 'Northumberland',
+  scotland: 'Scotland',
+};
+const regionLabel = REGION_LABEL[d.region] ?? d.region;
+const regionIndex = `/${d.region}/beaches/`;
+
+// Where "stay nearby" points, mirroring what each regional beach page already
+// does: the North East and Scotland have no /cottages/ page, so their stock is
+// the hot-tub lodges.
+const stayHref = (id: string) => {
+  const s = slugFor(id);
+  if (id.startsWith('cornwall/')) return `/cornwall/cottages/#${s}`;
+  if (id.startsWith('yorkshire-dales/')) return `/yorkshire-dales/cottages/#${s}`;
+  if (id.startsWith('northumberland/') || id.startsWith('durham/'))
+    return `/dog-friendly-hot-tub-cottages-northumberland/#${s}`;
+  if (id.startsWith('scotland/')) return `/dog-friendly-hot-tub-cottages-scotland/#${s}`;
+  if (id.startsWith('isle-of-wight/')) return `/isle-of-wight/cottages/#${s}`;
+  return `/lake-district/cottages/#${s}`;
+};
+
+const listings = await getCollection('listings');
+const nearby = (d.nearby_cottages ?? [])
+  .map((id: string) => {
+    const l = listings.find((x) => x.id === id);
+    return l ? { name: l.data.name, town: l.data.town, href: stayHref(id) } : null;
+  })
+  .filter((x): x is { name: string; town: string; href: string } => Boolean(x));
+
+// Other beaches in the same region, for crawl depth and genuine usefulness.
+const allBeaches = await getCollection('beaches');
+const siblings = allBeaches
+  .filter((b) => b.data.region === d.region && b.id !== beach.id)
+  .sort((a, b) => a.data.name.localeCompare(b.data.name))
+  .slice(0, 6);
+
+// A lake shore isn't a beach; don't call it one. And don't append "beach" to a
+// name that already ends in Beach/Bay/Sands/Cove.
+const isCoastal = d.dog_access !== 'lake-shore';
+const nameCarriesPlaceWord = /\b(beach|bay|sands|cove|shore|haven)\b/i.test(d.name);
+const label = nameCarriesPlaceWord || !isCoastal ? d.name : `${d.name} beach`;
+
+const question = isCoastal ? `Are dogs allowed on ${label}?` : `Is ${label} dog friendly?`;
+
+// The direct answer, straight off the verified access field.
+const ANSWER_LEAD: Record<string, string> = {
+  'year-round': 'Yes — all year round.',
+  seasonal: 'Yes for much of the year, but not through the summer.',
+  partial: 'Partly — it depends which stretch you use.',
+  'lake-shore': 'Yes — there is no seasonal ban on this shore.',
+};
+const answerLead = ANSWER_LEAD[d.dog_access] ?? 'Yes.';
+
+const faqItems = [
+  {
+    question,
+    answer: `${answerLead} ${d.restriction_detail ?? d.dog_restriction}`,
+  },
+  ...(d.safety_note
+    ? [{ question: `Is ${d.name} safe for dogs?`, answer: d.safety_note }]
+    : []),
+  ...(nearby.length
+    ? [
+        {
+          question: `Where can I stay near ${d.name} with a dog?`,
+          answer: `We've verified dog-friendly places within easy reach — ${nearby
+            .map((n) => n.name)
+            .join(', ')} — each checked against the listing for dog limits, pet charges and whether the garden is genuinely enclosed. ${regionLabel} options are listed in full on our regional guides.`,
+        },
+      ]
+    : []),
+];
+
+const breadcrumbs = [
+  crumb('Home', '/'),
+  crumb('Beaches', '/beaches/'),
+  crumb(regionLabel, regionIndex),
+  { name: d.name },
+];
+
+const pageUrl = `/beaches/${slug}/`;
+const pageTitle = isCoastal
+  ? `${question} Dog rules, dates and access`
+  : `${question} Access, safety and parking`;
+const rawDescription = `${answerLead} ${d.dog_restriction} — ${d.location}. Parking, facilities and dog-friendly places to stay nearby.`;
+const pageDescription = rawDescription.length > 155 ? `${rawDescription.slice(0, 152).trimEnd()}…` : rawDescription;
+
+const jsonLd = [
+  article({
+    headline: pageTitle,
+    description: pageDescription,
+    image: d.image,
+    datePublished: '2026-11-27',
+    url: pageUrl,
+  }),
+  faqPage(faqItems),
+  breadcrumbList(breadcrumbs),
+];
+---
+<BaseLayout title={pageTitle} description={pageDescription} image={d.image} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-(--container-prose) px-6 py-12">
+    <Breadcrumbs items={breadcrumbs} emitSchema={false} />
+
+    <header class="mt-8 mb-8">
+      <p class="eyebrow">{regionLabel} · {d.location}</p>
+      <h1 class="display mt-3">{question}</h1>
+      <div class="mt-6"><AuthorByline /></div>
+    </header>
+
+    <div class="prose-reading space-y-4 text-lg">
+      <p>
+        <strong>{answerLead}</strong> {d.restriction_detail ?? d.dog_restriction}
+      </p>
+    </div>
+
+    <div class="mt-8 aspect-[16/11] overflow-hidden bg-cream-soft border border-edge">
+      <img src={d.image} alt={d.image_alt ?? d.name} loading="eager" class="h-full w-full object-cover" />
+    </div>
+
+    <div class="mt-8">
+      <BeachAccessBox
+        dogAccess={d.dog_access}
+        dogRestriction={d.dog_restriction}
+        restrictionDetail={d.restriction_detail}
+        parking={d.parking}
+        facilities={d.facilities}
+        nearestPub={d.nearest_pub}
+        safetyNote={d.safety_note}
+      />
+    </div>
+
+    <section class="mt-12 border-t border-edge pt-10">
+      <h2>About {d.name}</h2>
+      <div class="prose-reading mt-6"><p>{d.description}</p></div>
+    </section>
+
+    {d.safety_note && (
+      <section class="mt-12 border-t border-edge pt-10">
+        <h2>Safety — what to know before the dog goes in</h2>
+        <div class="prose-reading mt-6"><p>{d.safety_note}</p></div>
+      </section>
+    )}
+
+    {nearby.length > 0 && (
+      <section class="mt-12 border-t border-edge pt-10">
+        <h2>Dog-friendly places to stay near {d.name}</h2>
+        <p class="prose-reading mt-4 text-sm">
+          Each of these has been checked against its own listing — dog limits, pet charges, and whether the garden is genuinely enclosed rather than just called a garden.
+        </p>
+        <ul class="mt-6 grid gap-3 sm:grid-cols-2 text-sm">
+          {nearby.map((n) => (
+            <li>
+              <a href={n.href} class="text-text">{n.name}<span class="text-muted"> — {n.town}</span></a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <section class="mt-12 border-t border-edge pt-10">
+      <h2>Frequently asked questions</h2>
+      <FAQ items={faqItems} emitSchema={false} />
+    </section>
+
+    {siblings.length > 0 && (
+      <section class="mt-12 border-t border-edge pt-10">
+        <h2>Other dog-friendly beaches in {regionLabel}</h2>
+        <ul class="mt-4 grid gap-3 sm:grid-cols-2 text-sm">
+          {siblings.map((b) => (
+            <li>
+              <a href={`/beaches/${slugFor(b.id)}/`} class="text-text">
+                {b.data.name}<span class="text-muted"> — {b.data.dog_restriction}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-6 text-sm">
+          <a href={regionIndex} class="text-text">All {regionLabel} dog-friendly beaches →</a>
+        </p>
+      </section>
+    )}
+
+    <section class="mt-12 border-t border-edge pt-10"><AuthorByline variant="full" /></section>
+  </article>
+</BaseLayout>

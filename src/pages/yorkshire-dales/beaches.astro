@@ -135,7 +135,7 @@ const jsonLd = [
         return (
           <article id={slugFor(b.id)} class="scroll-mt-8 border-t border-edge pt-12">
             <p class="eyebrow">{b.data.location}</p>
-            <h2 class="mt-2">{i + 1}. {b.data.name}</h2>
+            <h2 class="mt-2">{i + 1}. <a href={`/beaches/${slugFor(b.id)}/`} class="no-underline hover:text-clay-deep transition-colors">{b.data.name}</a></h2>
 
             <div class="mt-6 aspect-[16/11] overflow-hidden bg-cream-soft border border-edge">
               <img src={b.data.image} alt={b.data.image_alt ?? b.data.name} loading="lazy" class="h-full w-full object-cover" />
