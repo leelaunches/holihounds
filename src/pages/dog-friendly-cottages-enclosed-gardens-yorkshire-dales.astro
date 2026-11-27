@@ -1,0 +1,146 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Breadcrumbs from '~/components/Breadcrumbs.astro';
+import MoneyCottageCard from '~/components/MoneyCottageCard.astro';
+import AffiliateDisclosure from '~/components/AffiliateDisclosure.astro';
+import FAQ from '~/components/FAQ.astro';
+import AuthorByline from '~/components/AuthorByline.astro';
+import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
+import { SITE_URL } from '~/lib/site';
+import { crumb } from '~/lib/nav';
+import { earningRank } from '~/lib/affiliate';
+
+// Targets "dog friendly cottages in yorkshire with enclosed garden" — GSC Nov
+// 2026 has it at pos 18.0 on 82 imp with no page of its own. Same local x
+// feature play as the Lake District version, which is the shape that gets us
+// to page one where broad head terms don't.
+//
+// Deliberately NOT a reskin of the Lakes page: the Lakeland angle is the dry
+// stone wall, the Dales angle is livestock and the footpath through the field.
+const cottages = (
+  await getCollection('listings', (e) => e.data.enclosed_garden === true && e.data.region === 'yorkshire-dales')
+).sort((a, b) => {
+  const er = earningRank(a.data.affiliate_provider) - earningRank(b.data.affiliate_provider);
+  if (er !== 0) return er;
+  if (a.data.featured !== b.data.featured) return a.data.featured ? -1 : 1;
+  return a.data.name.localeCompare(b.data.name);
+});
+
+const slugFor = (id: string) => id.split('/').pop()!;
+const total = cottages.length;
+const dogsPhrase = (n: number | null) => (n != null ? `up to ${n} dog${n === 1 ? '' : 's'}` : 'dog limit not stated');
+
+const breadcrumbs = [
+  crumb('Home', '/'),
+  crumb('Enclosed gardens', '/dog-friendly-cottages-enclosed-gardens/'),
+  crumb('Yorkshire Dales', '/dog-friendly-cottages-enclosed-gardens-yorkshire-dales/'),
+];
+
+const faqItems = [
+  {
+    question: 'What counts as an enclosed garden here?',
+    answer:
+      "The listing has to state it — \"enclosed garden\", \"fully enclosed\", a described secure boundary. We don't infer it from a photograph, and we don't accept \"garden\" on its own, because in the Dales that word covers everything from a walled yard to a strip of grass between the front door and a lane. Properties whose enclosure isn't actually stated don't appear on this page at all.",
+  },
+  {
+    question: 'Why does an enclosed garden matter more in the Yorkshire Dales?',
+    answer:
+      "Sheep. The Dales are intensively grazed right up to the village edge, and a dog that gets out of a garden here isn't loose in a suburb — it's loose among livestock. Worrying sheep is a criminal offence, farmers are legally entitled to shoot a dog in the act, and it is genuinely devastating for everyone involved. A secure boundary stops being a convenience and becomes the thing that prevents the worst version of the holiday.",
+  },
+  {
+    question: 'Do Dales cottage gardens open onto footpaths?',
+    answer:
+      "Often, and it's the local quirk worth checking. The Dales have one of the densest rights-of-way networks in England, and village cottages frequently have a gate straight onto a path that crosses grazing land within a field or two. That's wonderful for walking and a liability for a dog that noses gates open. Ask whether the garden gate is dog-proof as well as closable — it's a fair question and the dog-aware owners answer it straight away.",
+  },
+  {
+    question: 'When is it most important to keep the dog contained?',
+    answer:
+      "Lambing, roughly March to May, when ewes are in the fields nearest the villages and the tolerance for a loose dog is zero — and ground-nesting bird season on the moors over much the same period, when curlew and lapwing are nesting in open grass that looks like nothing at all. If you're visiting in spring, treat the enclosed garden as essential rather than nice to have, and keep to leads on open land.",
+  },
+];
+
+const pageUrl = '/dog-friendly-cottages-enclosed-gardens-yorkshire-dales/';
+const pageTitle = 'Dog-friendly cottages with enclosed gardens in the Yorkshire Dales';
+// 151 chars — under the 155-char Google truncation threshold.
+const pageDescription =
+  'Yorkshire Dales cottages with a genuinely enclosed garden — stated on the listing, not guessed from a photo. Sheep country, so the boundary matters.';
+
+const heroImage = cottages[0]?.data.image ?? '/images/og-default.jpg';
+
+const jsonLd = [
+  article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-11-27', url: pageUrl }),
+  faqPage(faqItems),
+  itemList(cottages.map((c) => ({ name: c.data.name, url: `${pageUrl}#${slugFor(c.id)}` }))),
+  breadcrumbList(breadcrumbs),
+];
+---
+<BaseLayout title={pageTitle} description={pageDescription} image={heroImage} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-(--container-prose) px-6 py-12">
+    <Breadcrumbs items={breadcrumbs} emitSchema={false} />
+
+    <header class="mt-8 mb-8">
+      <p class="eyebrow">Yorkshire Dales · enclosed gardens</p>
+      <h1 class="display mt-3">Dog-friendly cottages with enclosed gardens in the Yorkshire Dales</h1>
+      <div class="mt-6"><AuthorByline /></div>
+    </header>
+
+    <div class="border-t border-b border-edge py-3 my-6"><AffiliateDisclosure /></div>
+
+    <div class="prose-reading space-y-4 text-lg">
+      <p>
+        In most of the country an enclosed garden is a convenience — somewhere to put the dog out last thing without getting dressed. In the Yorkshire Dales it's doing a more serious job. This is sheep country right up to the village edge, and a dog that gets out of a Dales garden isn't loose in a suburb; it's loose among livestock, in a region where worrying sheep is a criminal offence and a farmer is entitled to act.
+      </p>
+      <p>
+        These {total} Yorkshire cottages state an enclosed garden explicitly on the listing. We don't infer it from a photograph and we don't count the word "garden" on its own — in the Dales that covers walled yards, open frontage onto a lane and a strip of grass by the beck at least as often as it covers a secure lawn. Where the enclosure isn't stated, the cottage isn't on this page.
+      </p>
+    </div>
+
+    <div class="mt-12 grid gap-6 sm:grid-cols-2">
+      {cottages.map((c) => (
+        <MoneyCottageCard
+          listing={c}
+          highlightLabel="Enclosed garden"
+          highlightValue={`Stated enclosed · ${dogsPhrase(c.data.max_dogs)}`}
+        />
+      ))}
+    </div>
+
+    <section class="mt-20 border-t border-edge pt-12">
+      <h2>The gate onto the footpath</h2>
+      <div class="prose-reading mt-6 space-y-4">
+        <p>
+          The Dales have one of the densest rights-of-way networks in England, and it runs through the villages, not around them. That's most of the appeal — and it's the specific thing to check before you book.
+        </p>
+        <p>
+          <strong>A lot of Dales gardens have a gate straight onto a path.</strong> It's a wonderful arrangement for walking and a liability for a dog that can nose a latch. The relevant question isn't whether the garden is enclosed, it's whether the <em>gate</em> is dog-proof — and what's on the other side of it, because in the Dales the answer is usually a field with sheep in it within a hundred yards.
+        </p>
+        <p>
+          <strong>Walls here are field walls.</strong> Dry stone is the standard boundary, built to turn sheep rather than dogs, and it develops gaps at the base as it ages. A stock-proof wall is not automatically proof against a terrier that digs or a lurcher that jumps. If your dog does either, ask the owner about the wall's condition rather than trusting the word "enclosed" on a listing.
+        </p>
+        <p>
+          <strong>Spring changes the stakes.</strong> From roughly March to May the ewes are in the fields closest to the villages for lambing, and curlew and lapwing are nesting in open grass that looks like nothing at all. In that window the enclosed garden stops being a nicety, and leads on open land aren't a suggestion.
+        </p>
+      </div>
+    </section>
+
+    <section class="mt-16 border-t border-edge pt-12">
+      <h2>Frequently asked questions</h2>
+      <FAQ items={faqItems} emitSchema={false} />
+    </section>
+
+    <section class="mt-16 border-t border-edge pt-12">
+      <h2>More Yorkshire Dales guides</h2>
+      <ul class="mt-4 grid gap-3 sm:grid-cols-2 text-sm">
+        <li><a href="/yorkshire-dales/cottages/">Dog-friendly cottages in the Yorkshire Dales</a></li>
+        <li><a href="/dog-friendly-hot-tub-cottages-yorkshire-dales/">Hot tub cottages in the Yorkshire Dales</a></li>
+        <li><a href="/yorkshire-dales/beaches/">Yorkshire Dales river and lake swimming for dogs</a></li>
+        <li><a href="/dog-friendly-cottages-enclosed-gardens/">Enclosed-garden cottages across the UK</a></li>
+        <li><a href="/dog-friendly-cottages-enclosed-gardens-lake-district/">Enclosed-garden cottages in the Lake District</a></li>
+        <li><a href="/yorkshire-dales/pubs/">Dog-friendly pubs in the Yorkshire Dales</a></li>
+      </ul>
+    </section>
+
+    <section class="mt-16 border-t border-edge pt-12"><AuthorByline variant="full" /></section>
+  </article>
+</BaseLayout>
