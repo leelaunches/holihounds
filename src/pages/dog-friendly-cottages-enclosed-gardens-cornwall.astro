@@ -1,0 +1,164 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Breadcrumbs from '~/components/Breadcrumbs.astro';
+import MoneyCottageCard from '~/components/MoneyCottageCard.astro';
+import AffiliateDisclosure from '~/components/AffiliateDisclosure.astro';
+import FAQ from '~/components/FAQ.astro';
+import AuthorByline from '~/components/AuthorByline.astro';
+import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
+import { SITE_URL } from '~/lib/site';
+import { crumb } from '~/lib/nav';
+import { earningRank } from '~/lib/affiliate';
+
+// Targets "dog friendly cottages cornwall enclosed garden". Same local x
+// feature play as the Lake District and Yorkshire Dales versions — the Dales
+// one reached pos 15.5 on that shape, and Cornwall is the cluster currently
+// rising fastest in GSC.
+//
+// Deliberately NOT a reskin of the other two. Lakes angle: the dry stone wall.
+// Dales angle: livestock and the footpath through the field. Cornwall angle:
+// the summer beach ban, which no other region we cover has — in high season the
+// garden does the job the beach is legally closed for. Figures below are
+// derived from the beaches collection so they can't go stale.
+const cottages = (
+  await getCollection('listings', (e) => e.data.enclosed_garden === true && e.data.region === 'cornwall')
+).sort((a, b) => {
+  const er = earningRank(a.data.affiliate_provider) - earningRank(b.data.affiliate_provider);
+  if (er !== 0) return er;
+  if (a.data.featured !== b.data.featured) return a.data.featured ? -1 : 1;
+  return a.data.name.localeCompare(b.data.name);
+});
+
+const beaches = await getCollection('beaches', (b) => b.data.region === 'cornwall');
+const beachTotal = beaches.length;
+const restrictedBeaches = beaches.filter((b) => b.data.dog_access === 'seasonal' || b.data.dog_access === 'partial').length;
+const yearRoundBeaches = beaches.filter((b) => b.data.dog_access === 'year-round').length;
+
+const slugFor = (id: string) => id.split('/').pop()!;
+const total = cottages.length;
+const dogsPhrase = (n: number | null) => (n != null ? `up to ${n} dog${n === 1 ? '' : 's'}` : 'dog limit not stated');
+
+const breadcrumbs = [
+  crumb('Home', '/'),
+  crumb('Enclosed gardens', '/dog-friendly-cottages-enclosed-gardens/'),
+  crumb('Cornwall', '/dog-friendly-cottages-enclosed-gardens-cornwall/'),
+];
+
+const faqItems = [
+  {
+    question: 'What counts as an enclosed garden here?',
+    answer:
+      "The listing has to say so — \"enclosed garden\", \"fully enclosed\", or a described secure boundary. We don't infer it from a photograph and we don't accept the word \"garden\" on its own, because in Cornwall that covers a granite courtyard, a terrace cut into a slope and a strip of grass above a coast path at least as often as it covers a secure lawn. Where the enclosure isn't stated, the cottage isn't on this page at all.",
+  },
+  {
+    question: 'Why does an enclosed garden matter more in Cornwall?',
+    answer: `Because of the summer beach bans. Of the ${beachTotal} Cornish beaches we've checked against council restrictions, ${restrictedBeaches} carry a seasonal or partial daytime ban — so for much of the main holiday season the obvious place to put a dog is legally closed between mid-morning and early evening. In the Lakes or the Dales an enclosed garden is a convenience. In Cornwall in August it is where the dog actually spends the afternoon, which makes it worth paying for rather than hoping for.`,
+  },
+  {
+    question: 'Are Cornish cottage gardens usually lawns?',
+    answer:
+      "Often not, and it changes what you're buying. The land is steep and the plots are small, so an enclosed outdoor space in Cornwall is frequently a walled courtyard, a terrace or a decked sitting-out area rather than grass. That's secure, which is the main thing — but hard surfaces are hot in July, a gravel courtyard is hard going for an older or small dog, and a south-facing granite sun trap has no shade in it unless someone has added some. Worth asking what the surface is and whether there's shade, not just whether there's a fence.",
+  },
+  {
+    question: 'Which Cornish beaches do allow dogs all year?',
+    answer: `${yearRoundBeaches} of the ${beachTotal} we've checked are open to dogs year-round, which is more than most people expect — they're just rarely the famous ones. Our <a href="/cornwall/beaches/">Cornwall dog-friendly beaches guide</a> lists each with its actual restriction and the dates, checked against the council's own notices rather than a listicle. If you book a cottage within reach of two or three of the year-round beaches, the summer bans stop mattering much.`,
+  },
+];
+
+const pageUrl = '/dog-friendly-cottages-enclosed-gardens-cornwall/';
+const pageTitle = 'Dog-friendly cottages with enclosed gardens in Cornwall';
+// 150 chars — under the 155-char Google truncation threshold.
+const pageDescription =
+  'Cornish cottages with a genuinely enclosed garden — stated on the listing, not guessed from a photo. It matters most in summer, when the beaches shut.';
+
+const heroImage = cottages[0]?.data.image ?? '/images/og-default.jpg';
+
+const jsonLd = [
+  article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-12-23', url: pageUrl }),
+  faqPage(faqItems),
+  itemList(cottages.map((c) => ({ name: c.data.name, url: `${pageUrl}#${slugFor(c.id)}` }))),
+  breadcrumbList(breadcrumbs),
+];
+---
+<BaseLayout title={pageTitle} description={pageDescription} image={heroImage} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-(--container-prose) px-6 py-12">
+    <Breadcrumbs items={breadcrumbs} emitSchema={false} />
+
+    <header class="mt-8 mb-8">
+      <p class="eyebrow">Enclosed gardens · Cornwall</p>
+      <h1 class="display mt-3">{pageTitle}</h1>
+      <div class="mt-6"><AuthorByline /></div>
+    </header>
+
+    <div class="border-t border-b border-edge py-3 my-6"><AffiliateDisclosure /></div>
+
+    <div class="prose-reading space-y-4 text-lg">
+      <p>
+        An enclosed garden is a convenience in most of the country and a necessity in Cornwall in summer, and the reason is the beach bans. Of the {beachTotal} Cornish beaches we've checked against council restrictions, {restrictedBeaches} carry a seasonal or partial daytime ban — so through the main holiday season the obvious place to take a dog is legally shut from mid-morning to early evening. The garden stops being somewhere to put the dog out last thing and becomes where the dog spends the afternoon.
+      </p>
+      <p>
+        These {total} Cornish cottages state an enclosed garden explicitly on the listing. We don't infer it from a photograph and we don't count the word "garden" on its own — in Cornwall that covers walled courtyards, terraces cut into a slope and grass above a coast path at least as often as it covers a secure lawn. Where the enclosure isn't stated, the cottage isn't here.
+      </p>
+    </div>
+
+    <div class="mt-12 grid gap-6 sm:grid-cols-2">
+      {cottages.map((c) => (
+        <MoneyCottageCard
+          listing={c}
+          highlightLabel="Enclosed garden"
+          highlightValue={`Stated enclosed · ${dogsPhrase(c.data.max_dogs)}`}
+        />
+      ))}
+    </div>
+
+    <section class="mt-20 border-t border-edge pt-12">
+      <h2>What "enclosed" tends to mean in Cornwall</h2>
+      <div class="prose-reading mt-6 space-y-4">
+        <p>
+          The county's geography shapes its gardens, and it's worth knowing what you're likely to get before you picture a lawn.
+        </p>
+        <p>
+          <strong>It's often a courtyard or a terrace, not grass.</strong> The land is steep and the plots are small, especially in the fishing villages, so secure outdoor space here is frequently granite-walled courtyard, decking or a terrace cut into a slope. That's genuinely enclosed, which is the main thing — but it's a different proposition from a lawn. Hard surfaces get hot in July, gravel is hard going for an older or a small dog, and a south-facing granite sun trap contains no shade at all unless an owner has added some. Where a surface is likely to be the problem — a gravel courtyard flagged as awkward for a small or older dog, say — it's on the entry, because we'd rather tell you than let you find out in August.
+        </p>
+        <p>
+          <strong>What's on the other side of the wall is sometimes a cliff.</strong> This is the Cornish version of the Dales' gate-onto-a-footpath problem, and it is a good deal less forgiving. Coast-path cottages can have a boundary with an unfenced drop beyond it rather than a field, so "mostly enclosed", "enclosed apart from the side", or a gate that doesn't latch means something different here than it would inland. Where our own checks found a gap — a side gap in a back garden, for instance — it's stated plainly on the entry rather than smoothed over.
+        </p>
+        <p>
+          <strong>And the garden is doing shift work in high season.</strong> Because of the daytime bans, a Cornish summer with a dog tends to run early beach, long afternoon at the cottage, evening beach. A garden that's secure but has nowhere shaded to lie makes that middle stretch unpleasant. If you're coming in July or August, shade is worth asking about as directly as the fence is.
+        </p>
+      </div>
+    </section>
+
+    <section class="mt-16 border-t border-edge pt-12">
+      <h2>Or book near a beach that never closes</h2>
+      <div class="prose-reading mt-6 space-y-4">
+        <p>
+          The other way round the problem is location rather than fencing. {yearRoundBeaches} of the {beachTotal} Cornish beaches we've checked take dogs all year round — more than most people assume, they're just not usually the famous ones. A cottage within reach of two or three of those barely notices the summer restrictions.
+        </p>
+        <p>
+          Our <a href="/cornwall/beaches/">Cornwall dog-friendly beaches guide</a> gives each one its actual restriction and dates, checked against the council's own notices rather than copied off a listicle, and each beach has a page of its own with the nearest cottages on it. If you want the belt-and-braces version: an enclosed garden <em>and</em> a year-round beach within a short drive.
+        </p>
+      </div>
+    </section>
+
+    <section class="mt-16 border-t border-edge pt-12">
+      <h2>Frequently asked questions</h2>
+      <FAQ items={faqItems} emitSchema={false} />
+    </section>
+
+    <section class="mt-16 border-t border-edge pt-12">
+      <h2>More Cornwall guides</h2>
+      <ul class="mt-4 grid gap-3 sm:grid-cols-2 text-sm">
+        <li><a href="/cornwall/cottages/">Dog-friendly cottages in Cornwall</a></li>
+        <li><a href="/dog-friendly-hot-tub-cottages-cornwall/">Cornwall cottages and lodges with hot tubs</a></li>
+        <li><a href="/cornwall/beaches/">Dog-friendly beaches in Cornwall</a></li>
+        <li><a href="/cornwall/pubs/">Dog-friendly pubs in Cornwall</a></li>
+        <li><a href="/dog-friendly-cottages-enclosed-gardens/">Enclosed-garden cottages across the UK</a></li>
+        <li><a href="/when-are-dogs-allowed-on-the-beach/">When are dogs allowed on the beach?</a></li>
+      </ul>
+    </section>
+
+    <section class="mt-16 border-t border-edge pt-12"><AuthorByline variant="full" /></section>
+  </article>
+</BaseLayout>
