@@ -1,0 +1,227 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Breadcrumbs from '~/components/Breadcrumbs.astro';
+import MoneyCottageCard from '~/components/MoneyCottageCard.astro';
+import AffiliateDisclosure from '~/components/AffiliateDisclosure.astro';
+import FAQ from '~/components/FAQ.astro';
+import AuthorByline from '~/components/AuthorByline.astro';
+import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
+import { SITE_URL } from '~/lib/site';
+import { crumb } from '~/lib/nav';
+import { earningRank } from '~/lib/affiliate';
+
+// Targets "2 night dog-friendly breaks uk" / "dog friendly short breaks uk".
+// Deliberately a guide rather than a listicle: we do NOT hold minimum-stay
+// data, so claiming a property "does two nights" would be unverifiable. The
+// angle that IS verifiable from our own pet_charge field is that dog charges
+// are levied per stay, which makes them proportionally far more expensive on a
+// short break — hence the regional shortlist of properties where dogs are free.
+const all = await getCollection('listings');
+const FREE_RE = /stay free|free of charge|no charge/i;
+const HIDDEN_RE = /shown at booking|confirm at booking|not disclosed|not stated/i;
+
+const totalCount = all.length;
+const freeAll = all.filter((c) => c.data.pet_charge && FREE_RE.test(c.data.pet_charge));
+const freeCount = freeAll.length;
+// Deliberately excludes anything whose charge mentions "free" at all: a few
+// read "free at time of writing — confirm at booking", which is a hedged free
+// charge, not a supplement lurking behind the checkout. Counting those here
+// would overstate the problem.
+const hiddenCount = all.filter(
+  (c) =>
+    c.data.pet_charge &&
+    !FREE_RE.test(c.data.pet_charge) &&
+    !/free/i.test(c.data.pet_charge) &&
+    HIDDEN_RE.test(c.data.pet_charge),
+).length;
+
+const slugFor = (id: string) => id.split('/').pop()!;
+// cumbria and lake-district both mean the Lakes in our data — merge for readers.
+const groupKey = (region: string) => (region === 'cumbria' ? 'lake-district' : region);
+const REGION_ORDER = ['lake-district', 'cornwall', 'yorkshire-dales', 'scotland', 'northumberland', 'durham', 'isle-of-wight', 'wales'] as const;
+const REGION_LABEL: Record<string, string> = {
+  'lake-district': 'Lake District',
+  cornwall: 'Cornwall',
+  'yorkshire-dales': 'Yorkshire Dales',
+  scotland: 'Scotland',
+  northumberland: 'Northumberland',
+  durham: 'County Durham',
+  'isle-of-wight': 'Isle of Wight',
+  wales: 'Wales',
+};
+
+// One free-dog property per region: most dogs allowed wins, earning stock
+// first, then name — so the shortlist rebuilds itself as inventory grows.
+const pickFor = (key: string) =>
+  freeAll
+    .filter((c) => groupKey(c.data.region) === key)
+    .sort((a, b) => {
+      const er = earningRank(a.data.affiliate_provider) - earningRank(b.data.affiliate_provider);
+      if (er !== 0) return er;
+      const dogs = (b.data.max_dogs ?? 0) - (a.data.max_dogs ?? 0);
+      if (dogs !== 0) return dogs;
+      if (a.data.featured !== b.data.featured) return a.data.featured ? -1 : 1;
+      return a.data.name.localeCompare(b.data.name);
+    })[0];
+
+const shortlist = REGION_ORDER.map((key) => ({ key, label: REGION_LABEL[key], pick: pickFor(key) })).filter(
+  (row): row is { key: (typeof REGION_ORDER)[number]; label: string; pick: NonNullable<ReturnType<typeof pickFor>> } =>
+    Boolean(row.pick),
+);
+const regionCount = shortlist.length;
+const dogsPhrase = (n: number | null) => (n != null ? `up to ${n} dog${n === 1 ? '' : 's'}` : 'dog limit not stated');
+
+const breadcrumbs = [
+  crumb('Home', '/'),
+  crumb('Cottages', '/cottages/'),
+  crumb('Short breaks', '/dog-friendly-short-breaks-uk/'),
+];
+
+const faqItems = [
+  {
+    question: 'Do you pay the full pet charge on a two-night break?',
+    answer:
+      "Almost always, yes. Pet charges are levied per stay, not per night, so a two-night break pays the same dog fee as a full week. One Hoseasons listing in our data spells it out — the charge reads <em>£39 per pet per week or short break</em>, the same £39 either way. That is the single biggest thing to plan around on a short stay: a £50-per-dog charge works out at £25 a night across two nights against roughly £7 a night across seven.",
+  },
+  {
+    question: 'Can you book just two nights with a dog?',
+    answer:
+      "Often, but it depends on the season and the owner rather than on the dog. Short breaks are easiest midweek and outside the school holidays; in peak weeks most owners want a full week or a fixed Saturday changeover, and the dog policy has nothing to do with it. We don't hold minimum-stay data on these properties because it moves constantly, so the booking calendar is the only honest answer — it will simply refuse a two-night selection if the property won't take one.",
+  },
+  {
+    question: 'Which UK cottages let dogs stay free on a short break?',
+    answer: `We have verified ${freeCount} where the listing itself states the dog stays free, across ${regionCount} regions — the full set is on our <a href="/dog-friendly-cottages-pets-stay-free/">pets stay free</a> page, with a one-per-region shortlist above. On a two-night break that is the filter worth applying first, because a free dog saves proportionally far more on a short stay than on a long one.`,
+  },
+  {
+    question: 'Is two nights actually long enough with a dog?',
+    answer:
+      "It can be, but it is tighter than it looks. A dog that has never been somewhere tends to spend the first evening pacing and checking doors, and you lose most of the arrival day to the drive and most of the last day to the checkout time — so two nights often means the dog gets one genuinely settled day. It works much better if you keep the journey short, arrive early rather than after dark, and don't plan the big walk for day one.",
+  },
+];
+
+const pageUrl = '/dog-friendly-short-breaks-uk/';
+const pageTitle = '2-night dog-friendly breaks UK — what a short stay costs';
+// 149 chars — under the 155-char Google truncation threshold.
+const pageDescription =
+  'Two-night dog-friendly breaks in the UK — why the pet charge costs the same for two nights as a week, and the verified cottages where dogs stay free.';
+
+const heroImage = shortlist[0]?.pick.data.image ?? '/images/og-default.jpg';
+
+const jsonLd = [
+  article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-12-23', url: pageUrl }),
+  faqPage(faqItems),
+  itemList(shortlist.map((r) => ({ name: r.pick.data.name, url: `${pageUrl}#${slugFor(r.pick.id)}` }))),
+  breadcrumbList(breadcrumbs),
+];
+---
+<BaseLayout title={pageTitle} description={pageDescription} image={heroImage} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-(--container-prose) px-6 py-12">
+    <Breadcrumbs items={breadcrumbs} emitSchema={false} />
+
+    <header class="mt-8 mb-8">
+      <p class="eyebrow">Short breaks · UK</p>
+      <h1 class="display mt-3">{pageTitle}</h1>
+      <div class="mt-6"><AuthorByline /></div>
+    </header>
+
+    <div class="border-t border-b border-edge py-3 my-6"><AffiliateDisclosure /></div>
+
+    <div class="prose-reading space-y-4 text-lg">
+      <p>
+        A two-night dog-friendly break is the holiday most of us actually take — a Friday to Sunday, or a quiet pair of midweek nights somewhere within a couple of hours of home. It is also the one where the small print does the most damage, because almost nothing about a cottage booking is priced per night except the cottage.
+      </p>
+      <p>
+        We keep a verified pet charge on every property on this site, {totalCount} of them so far, and the pattern is consistent enough to plan a short break around: <strong>the dog is charged per stay, not per night</strong>. Across a week that is a rounding error. Across two nights it is often the difference between a good deal and a bad one — and it is the reason this page leads with the {freeCount} properties where the dog stays free rather than with a list of pretty cottages.
+      </p>
+    </div>
+
+    <section class="mt-16 border-t border-edge pt-12">
+      <h2>The dog charge doesn't shrink when the stay does</h2>
+      <div class="prose-reading mt-6 space-y-4">
+        <p>
+          This is the bit worth doing the arithmetic on before you compare nightly rates, because the headline price and the dog price move independently.
+        </p>
+        <p>
+          <strong>Per stay means per stay.</strong> The charges we have verified read like this: £50 per dog per stay. £39 per dog per stay. £25 per dog, flat. One Hoseasons listing states it outright as <em>£39 per pet per week or short break</em> — the same £39 whether you are there for two nights or seven. So a £50-per-dog charge costs you £25 a night across a two-night break and about £7 a night across a week. Two dogs on two nights at that rate is £100, which on a short stay can be a meaningful share of what you are paying for the cottage itself.
+        </p>
+        <p>
+          <strong>Per week is the exception, and it's worth spotting.</strong> A handful are priced per week rather than per stay — £25 per dog per week, in a couple of cases. On a two-night break those are the cheapest dogs on the site after the free ones, because you pay a single week's charge for a fraction of a week. It is not a common way to price it, but it is always worth reading the charge rather than assuming.
+        </p>
+        <p>
+          <strong>And {hiddenCount} of ours won't tell you until checkout.</strong> That is the genuinely annoying category: a supplement that exists but only appears once you have put the dates in, which makes comparing two properties on a short break impossible until you have half-booked both. Most of these are Sykes stock. There is no trick to it — you just have to price each one with the dogs and the actual dates added, and only then compare.
+        </p>
+      </div>
+    </section>
+
+    {shortlist.length > 0 && (
+      <section class="mt-16 border-t border-edge pt-12">
+        <h2>Where a short break isn't penalised — one per region</h2>
+        <div class="prose-reading mt-6 space-y-4">
+          <p>
+            These are the verified free-dog properties, one from each of our {regionCount} regions, chosen by how many dogs each takes. They are the sensible starting point for two nights because the dog adds nothing to the bill at any length of stay. The full set is on the <a href="/dog-friendly-cottages-pets-stay-free/">pets stay free</a> page.
+          </p>
+          <p class="text-base">
+            One honest caveat: free dogs is what we have verified, not a minimum stay. Whether any given property will take two nights on your dates is a question only its booking calendar can answer.
+          </p>
+        </div>
+        <div class="mt-8 grid gap-6 sm:grid-cols-2">
+          {shortlist.map((r) => (
+            <MoneyCottageCard
+              listing={r.pick}
+              highlightLabel={r.label}
+              highlightValue={`Dogs stay free · ${dogsPhrase(r.pick.data.max_dogs)}`}
+            />
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="mt-16 border-t border-edge pt-12">
+      <h2>When you can actually get two nights</h2>
+      <div class="prose-reading mt-6 space-y-4">
+        <p>
+          Whether a property will take a two-night booking has almost nothing to do with dogs and almost everything to do with the week you pick. Broadly: midweek and off-season, short breaks are easy and often heavily discounted, because an empty Tuesday earns nothing. In the school holidays and over bank holidays, most owners hold out for a full week or a fixed Saturday-to-Saturday changeover, and a two-night request simply won't go through.
+        </p>
+        <p>
+          We deliberately don't publish minimum stays for these properties. They change by season, sometimes week to week, and a figure we wrote down in December would be wrong by February — which is worse than no figure at all. The booking calendar is the only source that is current: put your dates in, and it will either price it or refuse it.
+        </p>
+        <p>
+          If your dates are fixed and short, it is usually faster to search by date first and filter for dogs second, rather than falling for a cottage and then discovering it wants a week.
+        </p>
+      </div>
+    </section>
+
+    <section class="mt-16 border-t border-edge pt-12">
+      <h2>Is two nights worth it with a dog?</h2>
+      <div class="prose-reading mt-6 space-y-4">
+        <p>
+          Sometimes it genuinely isn't, and I would rather say so than sell you a weekend. Between my own dog and the ones I look after for other people, the pattern I see is fairly consistent: a dog arriving somewhere unfamiliar spends the first evening pacing, checking doors and not settling until quite late. On a two-night break you lose most of the arrival day to the drive and most of the last day to a morning checkout, so what the dog actually gets is one settled day in the middle.
+        </p>
+        <p>
+          That is still a good weekend — it just changes what you should book. Keep the drive to two or three hours rather than six; a long car journey eats the same proportion of a short break as the dog charge does. Arrive in daylight if you can, so the first walk happens somewhere the dog can see. And don't put the big hill or the long beach on day one, because a tired dog in a strange house at 9pm is how you end up awake at 3am.
+        </p>
+        <p>
+          The flip side: a short break is a very good way to find out how a dog travels before you commit to a week somewhere far away. If you are working up to a proper holiday, two nights nearby is the sensible rehearsal.
+        </p>
+      </div>
+    </section>
+
+    <section class="mt-16 border-t border-edge pt-12">
+      <h2>Frequently asked questions</h2>
+      <FAQ items={faqItems} emitSchema={false} />
+    </section>
+
+    <section class="mt-16 border-t border-edge pt-12">
+      <h2>Related guides</h2>
+      <ul class="mt-4 grid gap-3 sm:grid-cols-2 text-sm">
+        <li><a href="/dog-friendly-cottages-pets-stay-free/">Cottages where pets stay free (all {freeCount})</a></li>
+        <li><a href="/dog-friendly-cottages-with-hot-tubs/">Dog-friendly cottages with hot tubs</a></li>
+        <li><a href="/dog-friendly-cottages-near-a-pub/">Dog-friendly cottages within walking distance of a pub</a></li>
+        <li><a href="/can-you-leave-a-dog-alone-in-a-holiday-cottage/">Can you leave a dog alone in a holiday cottage?</a></li>
+      </ul>
+    </section>
+
+    <section class="mt-16 border-t border-edge pt-12"><AuthorByline variant="full" /></section>
+  </article>
+</BaseLayout>

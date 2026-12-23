@@ -89,6 +89,7 @@ export const LIVE_ROUTES: ReadonlySet<string> = new Set([
   '/dog-friendly-cottages-with-hot-tubs/',
   '/isle-of-wight/cottages/',
   '/dog-friendly-cottages-pets-stay-free/',
+  '/dog-friendly-short-breaks-uk/',
   '/dog-friendly-cottages-near-a-pub/',
   '/can-dogs-swim-in-windermere/',
   '/is-coniston-water-safe-for-dogs/',
