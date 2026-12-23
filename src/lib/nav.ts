@@ -83,6 +83,7 @@ export const LIVE_ROUTES: ReadonlySet<string> = new Set([
   '/dog-friendly-cottages-enclosed-gardens-yorkshire-dales/',
   '/dog-friendly-cottages-enclosed-gardens-cornwall/',
   '/dog-friendly-cottages-multiple-dogs/',
+  '/dog-friendly-cottages-3-dogs/',
   '/dog-friendly-cottages-muddy-dogs/',
   '/large-dog-friendly-cottages/',
   '/dog-friendly-cottages-ground-floor/',

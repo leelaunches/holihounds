@@ -1,0 +1,195 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Breadcrumbs from '~/components/Breadcrumbs.astro';
+import MoneyCottageCard from '~/components/MoneyCottageCard.astro';
+import AffiliateDisclosure from '~/components/AffiliateDisclosure.astro';
+import FAQ from '~/components/FAQ.astro';
+import AuthorByline from '~/components/AuthorByline.astro';
+import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
+import { SITE_URL } from '~/lib/site';
+import { crumb } from '~/lib/nav';
+import { earningRank } from '~/lib/affiliate';
+
+// Targets "dog friendly cottages 3 dogs" / "cottages that take 4 dogs uk".
+// The existing /dog-friendly-cottages-multiple-dogs/ page stops at "2+" and
+// never says the words "three dogs" — so the scarce end of the market, which
+// is where the search intent is sharpest, has no page at all. We hold a
+// verified max_dogs on nearly every listing, which almost no competitor does,
+// so this is a question we can answer precisely and most sites can't.
+const all = await getCollection('listings');
+const stated = all.filter((c) => c.data.max_dogs != null);
+const cap1 = stated.filter((c) => c.data.max_dogs === 1).length;
+const cap2 = stated.filter((c) => c.data.max_dogs === 2).length;
+
+const sortFn = (a: (typeof all)[number], b: (typeof all)[number]) => {
+  const er = earningRank(a.data.affiliate_provider) - earningRank(b.data.affiliate_provider);
+  if (er !== 0) return er;
+  const dogs = (b.data.max_dogs ?? 0) - (a.data.max_dogs ?? 0);
+  if (dogs !== 0) return dogs;
+  if (a.data.featured !== b.data.featured) return a.data.featured ? -1 : 1;
+  return a.data.name.localeCompare(b.data.name);
+};
+
+const cottages = stated.filter((c) => (c.data.max_dogs ?? 0) >= 3).sort(sortFn);
+const fourPlus = cottages.filter((c) => (c.data.max_dogs ?? 0) >= 4).sort(sortFn);
+const total = cottages.length;
+const fourCount = fourPlus.length;
+const statedCount = stated.length;
+
+const slugFor = (id: string) => id.split('/').pop()!;
+const REGION_LABEL: Record<string, string> = {
+  'lake-district': 'Lake District',
+  cumbria: 'Lake District',
+  cornwall: 'Cornwall',
+  'yorkshire-dales': 'Yorkshire Dales',
+  scotland: 'Scotland',
+  northumberland: 'Northumberland',
+  durham: 'County Durham',
+  'isle-of-wight': 'Isle of Wight',
+  wales: 'Wales',
+};
+const regionLabel = (r: string) => REGION_LABEL[r] ?? r;
+const listNames = (items: typeof cottages) =>
+  items.map((c) => `${c.data.name} (${regionLabel(c.data.region)})`).join(', ');
+
+const breadcrumbs = [
+  crumb('Home', '/'),
+  crumb('Multiple dogs', '/dog-friendly-cottages-multiple-dogs/'),
+  crumb('Three dogs or more', '/dog-friendly-cottages-3-dogs/'),
+];
+
+const faqItems = [
+  {
+    question: 'How hard is it to find a cottage that takes three dogs?',
+    answer: `Harder than most people expect, and the numbers are blunt about it. Of the ${statedCount} properties we hold a stated dog limit for, ${cap1} cap at one dog and ${cap2} cap at two — so roughly nine in ten stop at two. Only ${total} go to three or more, and just ${fourCount} take four. Three is where the market thins out, which is why a page of ${total} is worth more here than a page of a hundred would be for "2+ dogs".`,
+  },
+  {
+    question: 'Which cottages take four dogs?',
+    answer: `${fourCount} that we've verified: ${listNames(fourPlus)}. That is the top of the market as far as our checks go. If you need more than four, the realistic route is a property let as two units, or an owner-managed place where you can ask directly rather than a platform with a fixed dropdown.`,
+  },
+  {
+    question: 'Does a third dog cost extra?',
+    answer:
+      "Usually, and the charge is per dog, so it compounds in a way the headline rate doesn't show. Malham Lodge at Ribblesdale is the clearest example — £50 per dog per stay means £150 for three, before a single night. At the other end, Griffon Lodge at Felmoor and Crown Hill Lodge both take three dogs at no charge at all, which on a week is a meaningful difference and on a short break is a large one. Several of the others show the supplement only once you reach the booking stage, so price it with all three dogs added before you compare anything.",
+  },
+  {
+    question: 'Will an owner make an exception for a third dog?',
+    answer:
+      "Sometimes, and it is always worth a polite ask rather than assuming — but ask before you book, not after you arrive. A stated limit of two is often a cleaning and wear judgement rather than a rule from on high, and owners of genuinely dog-oriented places are used to the question. What doesn't work is turning up with an extra dog: that is a cancellation risk with no refund, and it is the sort of thing that makes owners tighten their policies for everyone.",
+  },
+];
+
+const pageUrl = '/dog-friendly-cottages-3-dogs/';
+const pageTitle = `${total} dog-friendly cottages that take 3 dogs or more`;
+// 146 chars — under the 155-char Google truncation threshold.
+const pageDescription =
+  'UK cottages verified to take three dogs or more — scarce, so the list is short and honest. Dog charges compared, and the few that stretch to four.';
+
+const heroImage = cottages[0]?.data.image ?? '/images/og-default.jpg';
+
+const jsonLd = [
+  article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-12-23', url: pageUrl }),
+  faqPage(faqItems),
+  itemList(cottages.map((c) => ({ name: c.data.name, url: `${pageUrl}#${slugFor(c.id)}` }))),
+  breadcrumbList(breadcrumbs),
+];
+---
+<BaseLayout title={pageTitle} description={pageDescription} image={heroImage} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-(--container-prose) px-6 py-12">
+    <Breadcrumbs items={breadcrumbs} emitSchema={false} />
+
+    <header class="mt-8 mb-8">
+      <p class="eyebrow">Multiple dogs · UK</p>
+      <h1 class="display mt-3">{pageTitle}</h1>
+      <div class="mt-6"><AuthorByline /></div>
+    </header>
+
+    <div class="border-t border-b border-edge py-3 my-6"><AffiliateDisclosure /></div>
+
+    <div class="prose-reading space-y-4 text-lg">
+      <p>
+        Two dogs is easy. Three is a different search entirely, and most sites won't tell you that because most sites don't record the limit at all — they list a cottage as "dog friendly" and leave you to find the cap on the booking page.
+      </p>
+      <p>
+        We hold a stated maximum for {statedCount} properties, and the shape of it is blunt: {cap1} cap at one dog, {cap2} cap at two. Only {total} go to three or more, and just {fourCount} take four. So this is a deliberately short page. Every entry below has its limit verified against the listing rather than inferred from a cheerful photograph of a spaniel.
+      </p>
+    </div>
+
+    <div class="mt-12 grid gap-6 sm:grid-cols-2">
+      {cottages.map((c) => (
+        <MoneyCottageCard
+          listing={c}
+          highlightLabel="Dog limit"
+          highlightValue={`Takes up to ${c.data.max_dogs} dogs · ${regionLabel(c.data.region)}`}
+        />
+      ))}
+    </div>
+
+    <section class="mt-20 border-t border-edge pt-12">
+      <h2>Why three dogs is the wall</h2>
+      <div class="prose-reading mt-6 space-y-4">
+        <p>
+          We can't tell you why any individual owner draws the line where they do, and we're not going to guess at their reasoning. What we can show you is the pattern, because we record the number: the drop from two dogs to three is far steeper than the drop from one to two. Nine in ten of the properties we've checked stop at two.
+        </p>
+        <p>
+          <strong>Part of it is simply how the booking platforms are built.</strong> The pet dropdown on most listing sites tops out low, and "2" is the default an owner is nudged towards when they set a property up. A cap of two is often the path of least resistance rather than a considered judgement about your particular dogs — which is also why asking is sometimes worth it.
+        </p>
+        <p>
+          <strong>And part of it is the pricing.</strong> Where a charge is levied per dog, three dogs is 50% more than two before anything else changes, and the arithmetic gets unpleasant quickly. That is covered below, because on a multi-dog booking it moves the total far more than the nightly rate does.
+        </p>
+      </div>
+    </section>
+
+    <section class="mt-16 border-t border-edge pt-12">
+      <h2>What the third dog actually costs</h2>
+      <div class="prose-reading mt-6 space-y-4">
+        <p>
+          Dog charges are almost always levied per dog <em>and</em> per stay, which means a third dog is a flat addition to the bill that doesn't shrink on a shorter break. The spread across this short list is wide enough to decide a booking on its own.
+        </p>
+        <p>
+          <strong>Free for three.</strong> Griffon Lodge at Felmoor in Northumberland and Crown Hill Lodge in the Yorkshire Dales both take three dogs at no charge. On this page those two are the outliers worth knowing about, because everywhere else the third dog costs something.
+        </p>
+        <p>
+          <strong>£150 for three.</strong> Malham Lodge at Ribblesdale charges £50 per dog per stay. That is the clearest quoted figure on the list and the sharpest illustration of the problem — £150 of dog before you have paid for a night. Kernock Cottages in Cornwall is gentler at £25 per dog flat, and notes that assistance dogs are free.
+        </p>
+        <p>
+          <strong>And the rest won't say until checkout.</strong> Several apply a supplement that only appears once the dates and the dogs are in. There is no way around that except to price each one properly, with all three dogs added, before you compare them to anything. Our <a href="/dog-friendly-short-breaks-uk/">short breaks guide</a> goes into why that matters most on a two or three-night stay.
+        </p>
+      </div>
+    </section>
+
+    {fourCount > 0 && (
+      <section class="mt-16 border-t border-edge pt-12">
+        <h2>The ones that take four</h2>
+        <div class="prose-reading mt-6 space-y-4">
+          <p>
+            {fourCount} of the properties above stretch to four dogs: {listNames(fourPlus)}. That is the ceiling across everything we've verified.
+          </p>
+          <p>
+            If you need more than four, platform search will not solve it for you — the dropdowns don't go that high, so you'll be filtered out before you start. The realistic routes are a property let as two adjacent units booked together, or an owner-managed place where there's a human to ask. The other option is a place built around dogs rather than merely tolerating them — Kernock Cottages, for instance, has its own fenced exercise field on site, and those are the owners least likely to blink at a third or fourth dog.
+          </p>
+        </div>
+      </section>
+    )}
+
+    <section class="mt-16 border-t border-edge pt-12">
+      <h2>Frequently asked questions</h2>
+      <FAQ items={faqItems} emitSchema={false} />
+    </section>
+
+    <section class="mt-16 border-t border-edge pt-12">
+      <h2>Related guides</h2>
+      <ul class="mt-4 grid gap-3 sm:grid-cols-2 text-sm">
+        <li><a href="/dog-friendly-cottages-multiple-dogs/">Cottages that welcome 2+ dogs (the longer list)</a></li>
+        <li><a href="/dog-friendly-cottages-pets-stay-free/">Cottages where pets stay free</a></li>
+        <li><a href="/dog-friendly-short-breaks-uk/">Two-night breaks — why dog charges hurt most on a short stay</a></li>
+        <li><a href="/dog-friendly-cottages-enclosed-gardens/">Cottages with enclosed gardens</a></li>
+        <li><a href="/large-dog-friendly-cottages/">Large cottages that sleep 8 or more</a></li>
+        <li><a href="/cottages/">Dog-friendly cottages in the UK</a></li>
+      </ul>
+    </section>
+
+    <section class="mt-16 border-t border-edge pt-12"><AuthorByline variant="full" /></section>
+  </article>
+</BaseLayout>
