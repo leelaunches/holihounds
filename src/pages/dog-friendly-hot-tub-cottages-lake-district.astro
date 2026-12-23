@@ -10,6 +10,7 @@ import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
 import { earningRank } from '~/lib/affiliate';
+import { pickHero } from '~/lib/images';
 
 // Lake District hot-tub lodges — the hot-tub-tagged Cumbria properties. Targets
 // the "dog friendly cottages with hot tubs lake district" cluster (a big share
@@ -58,7 +59,7 @@ const pageTitle = 'Dog-friendly cottages with hot tubs in the Lake District';
 const pageDescription =
   'Dog-friendly Lake District lodges & cabins with a private hot tub — verified dog policies, and the honest small print on gardens and pet charges. By Lee Launches.';
 
-const heroImage = lodges[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(lodges[0]?.data.image);
 
 const jsonLd = [
   article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-07-13', url: pageUrl }),

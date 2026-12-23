@@ -10,6 +10,7 @@ import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
 import { earningRank } from '~/lib/affiliate';
+import { pickHero } from '~/lib/images';
 
 // Cottages where the dog stays free — no pet supplement. Driven off the
 // verified pet_charge field rather than a marketing claim.
@@ -83,7 +84,7 @@ const pageTitle = `${total} dog-friendly cottages where pets stay free`;
 const pageDescription =
   'Dog-friendly UK cottages and lodges with no pet supplement — pets stay free, verified on the listing. Saves £25–£100 a week, more with two dogs. By Lee Launches.';
 
-const heroImage = groups[0]?.items[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(groups[0]?.items[0]?.data.image);
 
 const jsonLd = [
   article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-07-15', url: pageUrl }),

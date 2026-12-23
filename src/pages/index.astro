@@ -1,5 +1,14 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
+import {
+  regionCottages,
+  CORNWALL_ORDER,
+  CORNWALL_REGIONS,
+  LAKES_ORDER,
+  LAKES_REGIONS,
+  DALES_ORDER,
+  DALES_REGIONS,
+} from '~/lib/regionCottages';
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import RegionCard from '~/components/RegionCard.astro';
@@ -11,6 +20,8 @@ const cornwall = await getEntry('regions', 'cornwall');
 const lakeDistrict = await getEntry('regions', 'lake-district');
 const yorkshireDales = await getEntry('regions', 'yorkshire-dales');
 const allListings = await getCollection('listings');
+const regionCount = (order: string[], regions: string[]) =>
+  regionCottages(allListings, order, regions).length;
 
 // Three editor's picks for the home page. Deliberately broader than the
 // Cornwall regional hub's "Best for…" trio — these show category + provider
@@ -113,13 +124,13 @@ const jsonLd = [websiteSchema, organizationSchema];
       <h2 class="mt-2">By region</h2>
       <div class="mt-6 grid gap-6 sm:grid-cols-2 md:grid-cols-3">
         {cornwall && (
-          <RegionCard region={cornwall} count={12} href="/cornwall/" />
+          <RegionCard region={cornwall} count={regionCount(CORNWALL_ORDER, CORNWALL_REGIONS)} href="/cornwall/" />
         )}
         {lakeDistrict && (
-          <RegionCard region={lakeDistrict} count={12} href="/lake-district/" />
+          <RegionCard region={lakeDistrict} count={regionCount(LAKES_ORDER, LAKES_REGIONS)} href="/lake-district/" />
         )}
         {yorkshireDales && (
-          <RegionCard region={yorkshireDales} count={12} href="/yorkshire-dales/" />
+          <RegionCard region={yorkshireDales} count={regionCount(DALES_ORDER, DALES_REGIONS)} href="/yorkshire-dales/" />
         )}
       </div>
       <p class="mt-6 text-sm text-muted">More regions added as they ship.</p>

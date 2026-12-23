@@ -8,6 +8,7 @@ import AuthorByline from '~/components/AuthorByline.astro';
 import { article, itemList, faqPage, breadcrumbList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
+import { pickHero } from '~/lib/images';
 
 const all = await getCollection('beaches', (b) => b.data.region === 'northumberland');
 
@@ -67,7 +68,7 @@ const pageTitle = 'Dog-friendly beaches in Northumberland';
 const pageDescription =
   'Dog-friendly Northumberland beaches — Bamburgh, Embleton, Druridge and more, almost all year-round with no summer ban. The honest small print. By Lee Launches.';
 
-const heroImage = beaches[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(beaches[0]?.data.image);
 
 const jsonLd = [
   article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-07-15', url: pageUrl }),

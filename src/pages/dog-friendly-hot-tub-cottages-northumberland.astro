@@ -10,6 +10,7 @@ import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
 import { earningRank } from '~/lib/affiliate';
+import { pickHero } from '~/lib/images';
 
 // Northumberland & North East hot-tub lodges — targets "dog friendly cottages in
 // newcastle with hot tubs" (43 imp, pos 39 in GSC) + the Northumberland hot-tub
@@ -60,7 +61,7 @@ const pageTitle = 'Dog-friendly hot tub lodges in Northumberland & the North Eas
 const pageDescription =
   'Pet-friendly lodges with hot tubs in Northumberland and the North East — verified dog policies and the dog charges compared, near the coast and castles.';
 
-const heroImage = lodges[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(lodges[0]?.data.image);
 
 const jsonLd = [
   article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-07-15', url: pageUrl }),

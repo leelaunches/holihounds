@@ -10,6 +10,7 @@ import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
 import { earningRank } from '~/lib/affiliate';
+import { pickHero } from '~/lib/images';
 
 // Targets "dog friendly cottages cornwall enclosed garden". Same local x
 // feature play as the Lake District and Yorkshire Dales versions — the Dales
@@ -72,7 +73,7 @@ const pageTitle = 'Dog-friendly cottages with enclosed gardens in Cornwall';
 const pageDescription =
   'Cornish cottages with a genuinely enclosed garden — stated on the listing, not guessed from a photo. It matters most in summer, when the beaches shut.';
 
-const heroImage = cottages[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(cottages[0]?.data.image);
 
 const jsonLd = [
   article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-12-23', url: pageUrl }),

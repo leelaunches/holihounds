@@ -10,6 +10,7 @@ import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
 import { earningRank } from '~/lib/affiliate';
+import { pickHero } from '~/lib/images';
 
 // Targets "dog friendly cottages 3 dogs" / "cottages that take 4 dogs uk".
 // The existing /dog-friendly-cottages-multiple-dogs/ page stops at "2+" and
@@ -86,7 +87,7 @@ const pageTitle = `${total} dog-friendly cottages that take 3 dogs or more`;
 const pageDescription =
   'UK cottages verified to take three dogs or more — scarce, so the list is short and honest. Dog charges compared, and the few that stretch to four.';
 
-const heroImage = cottages[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(cottages[0]?.data.image);
 
 const jsonLd = [
   article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-12-23', url: pageUrl }),

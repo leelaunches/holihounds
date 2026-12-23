@@ -10,6 +10,7 @@ import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
 import { earningRank } from '~/lib/affiliate';
+import { isPlaceholder, pickHero } from '~/lib/images';
 
 /**
  * Enclosed-gardens money page. Cross-cutting listicle that filters every
@@ -93,7 +94,7 @@ const pageTitle = `${total} dog-friendly cottages with enclosed gardens (UK)`;
 const pageDescription =
   'Dog-friendly UK cottages with verified enclosed gardens — and the honest small print on which are fully secure and which have a caveat. By Lee Launches.';
 
-const heroImage = groups[0]?.items[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(groups[0]?.items[0]?.data.image);
 
 const jsonLd = [
   article({
@@ -151,6 +152,9 @@ const jsonLd = [
               <div class="aspect-[16/11] overflow-hidden bg-cream-soft border-b border-edge">
                 <img src={c.data.image} alt={c.data.image_alt ?? c.data.name} loading="lazy" class="h-full w-full object-cover" />
               </div>
+                {isPlaceholder(c.data.image) && (
+                  <p class="mt-2 text-xs text-muted">Illustration — we have no photograph of this property yet. The verified dog details are below.</p>
+                )}
               <div class="flex flex-col flex-1 p-5">
                 <p class="eyebrow">{c.data.town}</p>
                 <h3 class="mt-1">{c.data.name}</h3>

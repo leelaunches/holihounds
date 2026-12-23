@@ -10,6 +10,7 @@ import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
 import { earningRank } from '~/lib/affiliate';
+import { pickHero } from '~/lib/images';
 
 // Targets "2 night dog-friendly breaks uk" / "dog friendly short breaks uk".
 // Deliberately a guide rather than a listicle: we do NOT hold minimum-stay
@@ -106,7 +107,7 @@ const pageTitle = '2-night dog-friendly breaks UK — what a short stay costs';
 const pageDescription =
   'Two-night dog-friendly breaks in the UK — why the pet charge costs the same for two nights as a week, and the verified cottages where dogs stay free.';
 
-const heroImage = shortlist[0]?.pick.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(shortlist[0]?.pick.data.image);
 
 const jsonLd = [
   article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-12-23', url: pageUrl }),

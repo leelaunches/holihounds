@@ -10,6 +10,7 @@ import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
 import { earningRank } from '~/lib/affiliate';
+import { pickHero } from '~/lib/images';
 
 // Targets "dog friendly cottages with enclosed garden lake district" — GSC Sep
 // 2026 has it at pos 10.0 on 120 imp with no page of its own, which is the
@@ -70,7 +71,7 @@ const pageTitle = `Dog-friendly cottages with enclosed gardens in the Lake Distr
 const pageDescription =
   'Dog-friendly Lake District cottages with a genuinely enclosed garden — stated on the listing, not guessed from a photo, with the weak spots flagged.';
 
-const heroImage = cottages[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(cottages[0]?.data.image);
 
 const jsonLd = [
   article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-10-02', url: pageUrl }),

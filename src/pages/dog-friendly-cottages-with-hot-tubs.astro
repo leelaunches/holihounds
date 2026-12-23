@@ -10,6 +10,7 @@ import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
 import { earningRank } from '~/lib/affiliate';
+import { pickHero } from '~/lib/images';
 
 // The COTTAGE cut of our hot-tub stock (type: cottage) — the standalone,
 // usually stone counterpart to /dog-friendly-log-cabins-with-hot-tubs/
@@ -85,7 +86,7 @@ const pageTitle = `${total} dog-friendly cottages with hot tubs (UK)`;
 const pageDescription =
   'Dog-friendly cottages with hot tubs across the UK — standalone, privately tubbed, with the dog policy and garden small print verified. By Lee Launches.';
 
-const heroImage = groups[0]?.items[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(groups[0]?.items[0]?.data.image);
 
 const jsonLd = [
   article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-09-24', url: pageUrl }),

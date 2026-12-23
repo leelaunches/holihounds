@@ -8,6 +8,7 @@ import AuthorByline from '~/components/AuthorByline.astro';
 import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
+import { pickHero } from '~/lib/images';
 
 const cornwall = await getEntry('regions', 'cornwall');
 const lakeDistrict = await getEntry('regions', 'lake-district');
@@ -69,7 +70,7 @@ const pageTitle = 'Dog-friendly pubs in the UK';
 const pageDescription =
   'Dog-friendly UK pubs — with where dogs are actually allowed (throughout, bar or garden), what\'s laid on, and which take dogs overnight. By Lee Launches.';
 
-const heroImage = featured[0]?.data.image ?? cornwall?.data.hero_image ?? '/images/og-default.jpg';
+const heroImage = pickHero(featured[0]?.data.image ?? cornwall?.data.hero_image);
 
 const jsonLd = [
   article({

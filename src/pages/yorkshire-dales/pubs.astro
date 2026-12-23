@@ -8,6 +8,7 @@ import AuthorByline from '~/components/AuthorByline.astro';
 import { article, itemList, faqPage, breadcrumbList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
+import { pickHero } from '~/lib/images';
 
 const all = await getCollection('pubs', (p) => p.data.region === 'yorkshire-dales');
 const ACCESS_RANK: Record<string, number> = { throughout: 0, 'bar-and-garden': 1, 'bar-only': 2, 'garden-only': 2 };
@@ -74,7 +75,7 @@ const pageTitle = 'Dog-friendly pubs in the Yorkshire Dales';
 const pageDescription =
   'Dog-friendly Yorkshire Dales pubs — where dogs are actually allowed, what\'s laid on, the food, and which take dogs in their rooms. By Lee Launches.';
 
-const heroImage = pubs[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(pubs[0]?.data.image);
 
 const jsonLd = [
   article({

@@ -10,6 +10,7 @@ import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
 import { earningRank } from '~/lib/affiliate';
+import { pickHero } from '~/lib/images';
 
 // Yorkshire Dales hot-tub properties — targets "dog friendly cottages with hot
 // tubs yorkshire dales" / "hot tub lodge dales dog friendly". Genuinely thin
@@ -61,7 +62,7 @@ const pageTitle = 'Dog-friendly holiday lodges with hot tubs, Yorkshire Dales';
 const pageDescription =
   'Pet-friendly holiday lodges in Yorkshire with a private hot tub — dog-friendly lodges and cottages in and near the Dales, with the dog costs compared.';
 
-const heroImage = lodges[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(lodges[0]?.data.image);
 
 const jsonLd = [
   article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-07-14', url: pageUrl }),

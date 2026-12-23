@@ -10,6 +10,7 @@ import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
 import { earningRank } from '~/lib/affiliate';
+import { pickHero } from '~/lib/images';
 
 // Targets "dog friendly cottages in yorkshire with enclosed garden" — GSC Nov
 // 2026 has it at pos 18.0 on 82 imp with no page of its own. Same local x
@@ -66,7 +67,7 @@ const pageTitle = 'Dog-friendly cottages with enclosed gardens in the Yorkshire 
 const pageDescription =
   'Yorkshire Dales cottages with a genuinely enclosed garden — stated on the listing, not guessed from a photo. Sheep country, so the boundary matters.';
 
-const heroImage = cottages[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(cottages[0]?.data.image);
 
 const jsonLd = [
   article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-11-27', url: pageUrl }),

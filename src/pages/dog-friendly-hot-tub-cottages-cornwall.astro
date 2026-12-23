@@ -10,6 +10,7 @@ import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
 import { earningRank } from '~/lib/affiliate';
+import { pickHero } from '~/lib/images';
 
 // Cornwall hot-tub properties — targets "dog friendly cottages with hot tubs
 // cornwall" and the coastal hot-tub cluster.
@@ -58,7 +59,7 @@ const pageTitle = 'Dog-friendly cottages & lodges in Cornwall with hot tubs';
 const pageDescription =
   'Dog-friendly cottages in Cornwall with hot tubs — pet-friendly lodges and cottages with a private tub, verified dog policies and small print checked.';
 
-const heroImage = lodges[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(lodges[0]?.data.image);
 
 const jsonLd = [
   article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-07-13', url: pageUrl }),

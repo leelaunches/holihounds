@@ -8,6 +8,7 @@ import AuthorByline from '~/components/AuthorByline.astro';
 import { article, itemList, faqPage, breadcrumbList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
+import { pickHero } from '~/lib/images';
 
 const all = await getCollection('beaches', (b) => b.data.region === 'lake-district');
 
@@ -74,7 +75,7 @@ const pageTitle = 'Dog-friendly beaches in the Lake District';
 const pageDescription =
   'Dog-friendly Lake District lake shores for swimming and paddling — no seasonal bans, but the blue-green algae small print spelled out. By Lee Launches.';
 
-const heroImage = beaches[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(beaches[0]?.data.image);
 
 const jsonLd = [
   article({

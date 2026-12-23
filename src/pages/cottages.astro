@@ -1,5 +1,14 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
+import {
+  regionCottages,
+  CORNWALL_ORDER,
+  CORNWALL_REGIONS,
+  LAKES_ORDER,
+  LAKES_REGIONS,
+  DALES_ORDER,
+  DALES_REGIONS,
+} from '~/lib/regionCottages';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Breadcrumbs from '~/components/Breadcrumbs.astro';
 import RegionCard from '~/components/RegionCard.astro';
@@ -9,6 +18,7 @@ import AuthorByline from '~/components/AuthorByline.astro';
 import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb, FOOTER_REGIONS } from '~/lib/nav';
+import { pickHero } from '~/lib/images';
 
 const cornwall = await getEntry('regions', 'cornwall');
 const lakeDistrict = await getEntry('regions', 'lake-district');
@@ -16,6 +26,8 @@ const yorkshireDales = await getEntry('regions', 'yorkshire-dales');
 
 // All listings across regions — find-by-id below selects the featured mix.
 const allListings = await getCollection('listings');
+const regionCount = (order: string[], regions: string[]) =>
+  regionCottages(allListings, order, regions).length;
 
 // Six editor's picks, three per shipped region, so the grid shows the breadth
 // of coverage rather than a single county.
@@ -74,7 +86,7 @@ const pageTitle = 'Dog-friendly cottages in the UK';
 const pageDescription =
   'What makes a cottage genuinely dog-friendly — UK regions, provider quirks, and the listing small print to actually verify. By Lee Launches.';
 
-const heroImage = featured[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(featured[0]?.data.image);
 
 const jsonLd = [
   article({
@@ -131,21 +143,21 @@ const jsonLd = [
         {cornwall && (
           <RegionCard
             region={cornwall}
-            count={16}
+            count={regionCount(CORNWALL_ORDER, CORNWALL_REGIONS)}
             href="/cornwall/cottages/"
           />
         )}
         {lakeDistrict && (
           <RegionCard
             region={lakeDistrict}
-            count={17}
+            count={regionCount(LAKES_ORDER, LAKES_REGIONS)}
             href="/lake-district/cottages/"
           />
         )}
         {yorkshireDales && (
           <RegionCard
             region={yorkshireDales}
-            count={14}
+            count={regionCount(DALES_ORDER, DALES_REGIONS)}
             href="/yorkshire-dales/cottages/"
           />
         )}

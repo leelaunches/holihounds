@@ -10,6 +10,7 @@ import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
 import { earningRank } from '~/lib/affiliate';
+import { pickHero } from '~/lib/images';
 
 // Large dog-friendly cottages — sleeping 8 or more, for groups and multi-family
 // dog holidays.
@@ -62,7 +63,7 @@ const pageTitle = `Large dog-friendly cottages, sleeps 8+ (UK)`;
 const pageDescription =
   'Large dog-friendly UK cottages sleeping 8 or more — for group and multi-family dog holidays, with verified dog limits and the small print. By Lee Launches.';
 
-const heroImage = groups[0]?.items[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(groups[0]?.items[0]?.data.image);
 
 const jsonLd = [
   article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-06-18', url: pageUrl }),

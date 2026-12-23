@@ -10,6 +10,7 @@ import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
 import { earningRank } from '~/lib/affiliate';
+import { pickHero } from '~/lib/images';
 
 // Scotland hot-tub lodges — targets "hot tub lodges scotland dog friendly" /
 // "dog friendly hot tub scotland".
@@ -55,7 +56,7 @@ const pageTitle = 'Dog-friendly hot tub lodges in Scotland';
 const pageDescription =
   'Dog-friendly Scottish lodges & cabins with a private hot tub — Highlands, Loch Lomond, Galloway — with verified dog policies and the small print. By Lee Launches.';
 
-const heroImage = lodges[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(lodges[0]?.data.image);
 
 const jsonLd = [
   article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-07-13', url: pageUrl }),

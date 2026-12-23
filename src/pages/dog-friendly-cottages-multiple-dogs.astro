@@ -10,6 +10,7 @@ import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
 import { earningRank } from '~/lib/affiliate';
+import { pickHero } from '~/lib/images';
 
 // Cottages that take two or more dogs (a verified max_dogs of 2+). Excludes the
 // single-dog caps and the unstated ones — only properties that definitely
@@ -76,7 +77,7 @@ const pageTitle = `${total} dog-friendly cottages that welcome 2+ dogs (UK)`;
 const pageDescription =
   'Dog-friendly UK cottages that welcome two or more dogs — verified max-dog limits, so multi-dog households skip the single-dog caps. By Lee Launches.';
 
-const heroImage = groups[0]?.items[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(groups[0]?.items[0]?.data.image);
 
 const jsonLd = [
   article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-06-18', url: pageUrl }),

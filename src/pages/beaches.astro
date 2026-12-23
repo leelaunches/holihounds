@@ -8,6 +8,7 @@ import AuthorByline from '~/components/AuthorByline.astro';
 import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
+import { pickHero } from '~/lib/images';
 
 const cornwall = await getEntry('regions', 'cornwall');
 const lakeDistrict = await getEntry('regions', 'lake-district');
@@ -82,7 +83,7 @@ const pageTitle = 'Dog-friendly beaches in the UK';
 const pageDescription =
   'Dog-friendly UK beaches with the seasonal dog-ban dates actually spelled out — which allow dogs year-round, which restrict over summer. By Lee Launches.';
 
-const heroImage = featured[0]?.data.image ?? cornwall?.data.hero_image ?? '/images/og-default.jpg';
+const heroImage = pickHero(featured[0]?.data.image ?? cornwall?.data.hero_image);
 
 const jsonLd = [
   article({

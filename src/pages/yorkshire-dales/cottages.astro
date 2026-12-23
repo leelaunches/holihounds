@@ -12,30 +12,13 @@ import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
 import NarrowItDown from '~/components/NarrowItDown.astro';
 import { earningRank } from '~/lib/affiliate';
+import { regionCottages, DALES_ORDER, DALES_REGIONS } from '~/lib/regionCottages';
+import { isPlaceholder, pickHero } from '~/lib/images';
 
 const all = await getCollection('listings', (entry) => entry.data.region === 'yorkshire-dales');
 // Geographic flow: Wharfedale → Wensleydale → Swaledale → Malhamdale →
 // Ribblesdale → Sedbergh. Explicit order, like the other regional listicles.
-const order = [
-  'yorkshire-dales/the-cobbles',
-  'yorkshire-dales/hilltop-barn',
-  'yorkshire-dales/low-mill-cottage',
-  'yorkshire-dales/sandywood',
-  'yorkshire-dales/oak-cottage',
-  'yorkshire-dales/miss-burrows-house',
-  'yorkshire-dales/the-hayloft',
-  'yorkshire-dales/school-house',
-  'yorkshire-dales/harker-view-cottage',
-  'yorkshire-dales/swale-view',
-  'yorkshire-dales/woodside-cottage',
-  'yorkshire-dales/the-stables',
-  'yorkshire-dales/3-mountain-view',
-  'yorkshire-dales/yellison-broughton-hall',
-];
-const cottages = order
-  .map((id) => all.find((c) => c.id === id))
-  .filter((c): c is NonNullable<typeof c> => Boolean(c))
-  .sort((a, b) => earningRank(a.data.affiliate_provider) - earningRank(b.data.affiliate_provider));
+const cottages = regionCottages(all, DALES_ORDER, DALES_REGIONS);
 
 const slugFor = (id: string) => id.split('/').pop()!;
 
@@ -79,7 +62,7 @@ const pageTitle = '12 best dog-friendly cottages in the Yorkshire Dales';
 const pageDescription =
   '12 verified dog-friendly Yorkshire Dales cottages — Sykes, cottages.com & independents — with the dog policy specifics most sites leave out. By Lee Launches.';
 
-const heroImage = cottages[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(cottages[0]?.data.image);
 
 const jsonLd = [
   article({
@@ -142,6 +125,9 @@ const jsonLd = [
           <div class="mt-6 aspect-[16/11] overflow-hidden bg-cream-soft border border-edge">
             <img src={c.data.image} alt={c.data.image_alt ?? c.data.name} loading="lazy" class="h-full w-full object-cover" />
           </div>
+            {isPlaceholder(c.data.image) && (
+              <p class="mt-2 text-xs text-muted">Illustration — we have no photograph of this property yet. The verified dog details are below.</p>
+            )}
 
           <div class="prose-reading mt-6">
             <p>{c.data.description}</p>

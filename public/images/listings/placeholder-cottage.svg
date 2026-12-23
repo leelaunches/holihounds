@@ -1,5 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 550" preserveAspectRatio="xMidYMid slice">
-  <rect width="800" height="550" fill="#2C3E2D"/>
-  <text x="400" y="270" font-family="Georgia, serif" font-size="32" fill="#F4EFE6" text-anchor="middle" font-style="italic">Cottage image</text>
-  <text x="400" y="305" font-family="Helvetica, sans-serif" font-size="14" fill="#F4EFE6" text-anchor="middle" letter-spacing="3" opacity="0.65">PLACEHOLDER · PHASE 2</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 550" width="800" height="550" role="img" aria-label="Line illustration of a cottage and a dog, standing in place of a photograph">
+  <rect width="800" height="550" fill="#FAF6EE"/>
+
+  <!-- distant hills -->
+  <path d="M0 392 C 120 348, 220 356, 318 390 C 400 418, 470 404, 540 380 C 620 352, 714 360, 800 398 L800 440 L0 440 Z" fill="#F0EADC"/>
+  <path d="M0 414 C 96 388, 186 400, 268 418 C 356 438, 452 430, 548 412 C 646 394, 726 400, 800 420 L800 444 L0 444 Z" fill="#E8E1D0"/>
+
+  <!-- ground line -->
+  <path d="M60 444 H740" stroke="#E0DAC9" stroke-width="3" stroke-linecap="round"/>
+
+  <g fill="none" stroke="#2C3E2D" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- cottage body -->
+    <path d="M214 444 V268 H470 V444"/>
+    <!-- roof -->
+    <path d="M190 276 L342 170 L494 276"/>
+    <!-- chimney -->
+    <path d="M430 219 V176 H462 V241"/>
+    <!-- door -->
+    <path d="M300 444 V352 H360 V444"/>
+    <!-- door knob -->
+    <circle cx="349" cy="400" r="4" fill="#2C3E2D"/>
+    <!-- windows -->
+    <path d="M238 300 H286 V344 H238 Z M262 300 V344 M238 322 H286"/>
+    <path d="M396 300 H444 V344 H396 Z M420 300 V344 M396 322 H444"/>
+  </g>
+
+  <!-- smoke -->
+  <g fill="none" stroke="#E0DAC9" stroke-width="4" stroke-linecap="round">
+    <path d="M446 158 C 430 140, 462 128, 446 110"/>
+  </g>
+
+  <!-- dog -->
+  <g fill="#B85842">
+    <!-- tail, drawn first so it sits behind the body -->
+    <path d="M556 392 C 528 386, 514 362, 520 340" fill="none" stroke="#B85842" stroke-width="14" stroke-linecap="round"/>
+    <!-- body -->
+    <rect x="540" y="370" width="124" height="52" rx="26"/>
+    <!-- legs -->
+    <rect x="558" y="404" width="17" height="42" rx="8.5"/>
+    <rect x="590" y="404" width="17" height="42" rx="8.5"/>
+    <rect x="624" y="404" width="17" height="42" rx="8.5"/>
+    <!-- neck -->
+    <path d="M636 394 L648 344 L680 352 L668 398 Z"/>
+    <!-- head -->
+    <circle cx="668" cy="344" r="26"/>
+    <!-- snout -->
+    <rect x="682" y="338" width="36" height="24" rx="12"/>
+    <circle cx="714" cy="347" r="5.5" fill="#963F2D"/>
+    <!-- ear, over the head so it reads -->
+    <path d="M652 322 C 640 300, 650 286, 666 294 C 674 298, 674 314, 666 324 Z" fill="#963F2D"/>
+    <!-- eye -->
+    <circle cx="678" cy="336" r="4" fill="#FAF6EE"/>
+  </g>
+
+  <text x="400" y="508" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="32" fill="#6E6862">Photograph to follow</text>
 </svg>

@@ -11,6 +11,7 @@ import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
 import NarrowItDown from '~/components/NarrowItDown.astro';
 import { earningRank } from '~/lib/affiliate';
+import { pickHero } from '~/lib/images';
 
 // Log cabins with hot tubs — targets the big under-served "log cabin" / "cabin"
 // synonym cluster (dog friendly log cabins with hot tubs 118 imp, cabins with
@@ -83,7 +84,7 @@ const pageTitle = `${total} dog-friendly log cabins with hot tubs (UK)`;
 const pageDescription =
   'Dog-friendly log cabins with a private hot tub across the UK — verified timber lodges with dog policies that hold up, by region. The cabin small print spelled out. By Lee Launches.';
 
-const heroImage = groups[0]?.items[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(groups[0]?.items[0]?.data.image);
 
 const jsonLd = [
   article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-07-15', url: pageUrl }),

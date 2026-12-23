@@ -10,6 +10,7 @@ import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
 import { earningRank } from '~/lib/affiliate';
+import { pickHero } from '~/lib/images';
 
 // Cottages within a genuine walk of a pub — driven off the explicit
 // walk_to_pub field (set only where a pub is ~a mile or less, never a drive).
@@ -78,7 +79,7 @@ const pageTitle = `${total} dog-friendly cottages within a walk of a pub`;
 const pageDescription =
   'Dog-friendly UK cottages within a genuine walk of a pub — the real distance stated on each, from 50 yards to about a mile. Leave the car, take the dog. By Lee Launches.';
 
-const heroImage = groups[0]?.items[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(groups[0]?.items[0]?.data.image);
 
 const jsonLd = [
   article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-07-15', url: pageUrl }),

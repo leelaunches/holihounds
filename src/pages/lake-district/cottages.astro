@@ -12,6 +12,8 @@ import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
 import NarrowItDown from '~/components/NarrowItDown.astro';
 import { earningRank } from '~/lib/affiliate';
+import { regionCottages, LAKES_ORDER, LAKES_REGIONS } from '~/lib/regionCottages';
+import { isPlaceholder, pickHero } from '~/lib/images';
 
 // Pull ALL listings (no region filter). The 12th cottage — Fell Foot — is
 // region-tagged `cumbria` because it also serves the hot-tub money page, so a
@@ -20,29 +22,7 @@ import { earningRank } from '~/lib/affiliate';
 // Geographic flow: Windermere → central valleys → Ullswater → northern fells →
 // western dales (Eskdale/Wasdale) → southern Windermere.
 const all = await getCollection('listings');
-const order = [
-  'lake-district/fellside-lodge',
-  'lake-district/bannerrigg',
-  'lake-district/acorn-cottage',
-  'lake-district/burnthwaite-cottage',
-  'lake-district/daisy-cottage',
-  'lake-district/dale-view',
-  'lake-district/holly-tree-cottage',
-  'lake-district/barnstead',
-  'lake-district/chapel-cottage-helton',
-  'lake-district/watendlath',
-  'lake-district/blencathra',
-  'lake-district/dalegarth-hall-farm-cottage-1',
-  'cumbria/fell-foot',
-  'lake-district/mill-cottage',
-  'lake-district/town-end-barn',
-  'lake-district/the-old-chapel',
-  'lake-district/7-railway-cottages',
-];
-const cottages = order
-  .map((id) => all.find((c) => c.id === id))
-  .filter((c): c is NonNullable<typeof c> => Boolean(c))
-  .sort((a, b) => earningRank(a.data.affiliate_provider) - earningRank(b.data.affiliate_provider));
+const cottages = regionCottages(all, LAKES_ORDER, LAKES_REGIONS);
 
 const slugFor = (id: string) => id.split('/').pop()!;
 
@@ -90,7 +70,7 @@ const pageTitle = 'Dog-friendly cottages in the Lake District: 17 verified picks
 const pageDescription =
   'Dog-friendly cottages in the Lake District, checked against the small print — max dogs, pet charges, enclosed gardens. 17 verified picks. By Lee Launches.';
 
-const heroImage = cottages[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(cottages[0]?.data.image);
 
 const jsonLd = [
   article({
@@ -171,6 +151,9 @@ const jsonLd = [
               class="h-full w-full object-cover"
             />
           </div>
+          {isPlaceholder(c.data.image) && (
+            <p class="mt-2 text-xs text-muted">Illustration — we have no photograph of this property yet. The verified dog details are below.</p>
+          )}
 
           <div class="prose-reading mt-6">
             <p>{c.data.description}</p>

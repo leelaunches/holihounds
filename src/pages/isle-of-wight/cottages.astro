@@ -12,15 +12,16 @@ import { article, itemList, faqPage, breadcrumbList } from '~/lib/schema';
 import { SITE_URL } from '~/lib/site';
 import { crumb } from '~/lib/nav';
 import { earningRank } from '~/lib/affiliate';
+import { isPlaceholder, pickHero } from '~/lib/images';
 
 // Region #6, and the first one Lee can verify in person — he lives here.
 // Targets the "dog friendly cottages isle of wight" family (six near-identical
 // phrasings at ~1,000/mo each, all KD 0 — Ahrefs is grouping one query family,
 // so treat it as one prize, not six).
 //
-// Deliberately NOT titled with a count: four verified cottages is honest but a
-// weak number to lead a listicle with, and the phrase is the thing we want in
-// the title anyway. Grows as cottages.com stock is verified.
+// Deliberately NOT titled with a count: the handful we can verify here is
+// honest but a weak number to lead a listicle with, and the phrase is the thing
+// we want in the title anyway. Grows as cottages.com stock is verified.
 const all = await getCollection('listings', (e) => e.data.region === 'isle-of-wight');
 const cottages = all.sort((a, b) => {
   const er = earningRank(a.data.affiliate_provider) - earningRank(b.data.affiliate_provider);
@@ -66,7 +67,7 @@ const pageTitle = 'Dog-friendly cottages on the Isle of Wight';
 const pageDescription =
   'Dog-friendly cottages on the Isle of Wight, checked against the listing small print — dog limits, pet charges, which gardens are genuinely enclosed.';
 
-const heroImage = cottages[0]?.data.image ?? '/images/og-default.jpg';
+const heroImage = pickHero(cottages[0]?.data.image);
 
 const jsonLd = [
   article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-09-28', url: pageUrl }),
@@ -122,6 +123,9 @@ const jsonLd = [
           <div class="mt-6 aspect-[16/11] overflow-hidden bg-cream-soft border border-edge">
             <img src={c.data.image} alt={c.data.image_alt ?? c.data.name} loading="lazy" class="h-full w-full object-cover" />
           </div>
+            {isPlaceholder(c.data.image) && (
+              <p class="mt-2 text-xs text-muted">Illustration — we have no photograph of this property yet. The verified dog details are below.</p>
+            )}
 
           <div class="prose-reading mt-6"><p>{c.data.description}</p></div>
 
