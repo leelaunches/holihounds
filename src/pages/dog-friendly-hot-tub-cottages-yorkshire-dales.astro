@@ -34,6 +34,11 @@ const faqItems = [
       "No — the tub is for humans only on essentially all booking-platform stock, because dog hair and oils throw the water chemistry off. Dogs are welcome in the lodge, garden and usually the decking around the tub; the water isn't. If a listing doesn't say, assume dogs stay out of the tub.",
   },
   {
+    question: 'Do these charge extra for dogs?',
+    answer:
+      "They differ enough that it's worth checking before you compare nightly rates. Crown Hill Lodge takes up to three dogs free. Malham Lodge at Ribblesdale also takes three, but at \u00a350 per dog per stay \u2014 \u00a3150 on a three-dog booking, before you've paid for a single night. The Wensleydale lodge at Aysgarth takes up to two and shows its charge at the booking stage rather than on the listing, so we can't quote you a figure. Confirm it on the booking page either way; platforms change these without telling anyone.",
+  },
+  {
     question: 'Why are there so few dog-friendly hot-tub cottages in the Yorkshire Dales?',
     answer:
       "Honestly, because there are. The Dales has plenty of dog-friendly stone cottages and plenty of hot-tub lodges, but the overlap — a private tub <em>and</em> dogs welcome, actually inside or on the edge of the National Park — is genuinely small. Most \"Yorkshire Dales hot tub\" search results are either not dog-friendly, or sit over the border in County Durham or Cumbria. The handful here are the ones we could verify clear both, so we've been upfront about exactly where each one sits.",
@@ -51,10 +56,10 @@ const faqItems = [
 ];
 
 const pageUrl = '/dog-friendly-hot-tub-cottages-yorkshire-dales/';
-const pageTitle = 'Dog-friendly cottages with hot tubs in the Yorkshire Dales';
+const pageTitle = 'Dog-friendly holiday lodges with hot tubs, Yorkshire Dales';
 // 152 chars — under the 155-char Google truncation threshold.
 const pageDescription =
-  'Dog-friendly Yorkshire Dales lodges & cottages with a private hot tub — verified dog policies and honest geography on which sit inside the National Park. By Lee Launches.';
+  'Pet-friendly holiday lodges in Yorkshire with a private hot tub — dog-friendly lodges and cottages in and near the Dales, with the dog costs compared.';
 
 const heroImage = lodges[0]?.data.image ?? '/images/og-default.jpg';
 
@@ -79,7 +84,7 @@ const jsonLd = [
 
     <div class="prose-reading space-y-4 text-lg">
       <p>
-        A private hot tub after a day on the Dales fells — Ingleborough, Wensleydale, the Three Peaks — with the dog asleep by the fire is a very good way to spend a cold weekend. But it's a harder thing to book here than you'd expect: the Dales has plenty of dog-friendly cottages and plenty of hot-tub lodges, yet the overlap that also sits in or near the National Park is genuinely small.
+        Pet-friendly holiday lodges with a hot tub are easier to want than to book in this part of Yorkshire. A private tub after a day on the Dales fells — Ingleborough, Wensleydale, the Three Peaks — with the dog asleep beside you is a very good way to spend a cold weekend. But the overlap is genuinely small: the Dales has plenty of dog-friendly cottages and plenty of hot-tub lodges, and not many places that are both, in or near the National Park.
       </p>
       <p>
         So this is a deliberately short, honest list — the properties we could verify as both dog-friendly and privately hot-tubbed, with the geography stated plainly (only one is truly inside the Park; the others are southern gateways). Each has a private hot tub in your unit and a dog policy checked against the listing. For more across the country, see our <a href="/dog-friendly-hot-tub-lodges/">UK hot tub lodges guide</a>, and pair a stay with our <a href="/yorkshire-dales/">Yorkshire Dales dog-friendly guide</a>.
@@ -95,6 +100,24 @@ const jsonLd = [
         </div>
       </section>
     )}
+
+    <section class="mt-16 border-t border-edge pt-12">
+      <h2>Pet-friendly or dog-friendly, holiday lodge or cottage?</h2>
+      <div class="prose-reading mt-6 space-y-4">
+        <p>
+          Search for a hot-tub cottage in the Dales and you will mostly be shown holiday lodges. That isn't a bait and switch — it's what the stock is. Two of the three below are timber lodges with the tub out on the decking; the third is a stone cottage that happens to have "Lodge" in its name. For a dog the practical difference is neighbours. On a lodge park there is someone within earshot, which matters a great deal if yours barks when you leave the room, but the ground is easy, the paths are short, and you are not walking a fell's worth of mud through somebody's heirloom carpet.
+        </p>
+        <p>
+          <strong>Pet-friendly and dog-friendly mean the same thing.</strong> The platforms pick one word or the other more or less at random, and neither one tells you anything you need. The two things that genuinely differ between these three are the dog cap and the charge, and neither ever makes it into a listing title.
+        </p>
+        <p>
+          <strong>The charge is the real spread.</strong> Crown Hill Lodge takes up to three dogs free. Malham Lodge also takes three, at £50 per dog per stay — so the same three dogs cost £150 more there before you have paid for a night. The Aysgarth lodge takes two and shows its charge only at the booking stage. Do that arithmetic before you compare nightly rates, because on a multi-dog booking it can outweigh the difference in the rate itself.
+        </p>
+        <p>
+          <strong>Two smaller things the titles won't tell you.</strong> Crown Hill is the only one of the three with an enclosed patio — the two lodges give you decking, with no enclosure stated either way, so a dog that bolts needs a lead at the door. And Malham Lodge is a pet-designated unit, meaning dogs are allowed in that lodge and not in its identical-looking neighbours: book it by name rather than trusting a park-level "pets welcome" badge to follow you to whichever unit the booking engine picks.
+        </p>
+      </div>
+    </section>
 
     <section class="mt-16 border-t border-edge pt-12">
       <h2>Where these actually are — the honest geography</h2>
