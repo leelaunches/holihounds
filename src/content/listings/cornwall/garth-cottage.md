@@ -34,5 +34,11 @@ enclosed_garden: true
 dogs_allowed_in: Throughout the property
 dog_extras: None stated by provider
 walk_to_pub: "The Cornish Arms on the walk into St Ives"
+beach:
+  name: "Porthminster"
+  walk: "A 20-minute walk down, and uphill on the way back"
+  dog_rule: "Dogs banned 15 May to 30 September, 10am to 6pm. Porthkidney Sands, close by, takes dogs all year."
+  summer_ban: true
+  guide: null
 featured: false
 ---

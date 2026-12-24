@@ -41,5 +41,11 @@ dog_extras: Carries the provider's separate more-than-dog-friendly marker
 single_level: null
 walk_to_pub: Pub within a mile, listed as a feature by the provider
 tags: []
+beach:
+  name: "Appley and Ryde"
+  walk: "Half a mile to the beach, as stated on the listing"
+  dog_rule: "Dogs allowed all year east of Appley Tower. The main Ryde esplanade has a summer exclusion zone, 1 May to 30 September."
+  summer_ban: false
+  guide: null
 featured: false
 ---

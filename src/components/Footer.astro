@@ -1,5 +1,5 @@
 ---
-import { SITE_NAME, AUTHOR, SITE_TAGLINE } from '~/lib/site';
+import { SITE_NAME, AUTHOR, SITE_TAGLINE, AFFILIATE_DISCLOSURE } from '~/lib/site';
 import { FOOTER_VERTICALS, FOOTER_REGIONS, FOOTER_UTILITY, liveHref } from '~/lib/nav';
 
 const year = new Date().getFullYear();
@@ -42,6 +42,9 @@ const authorHref = liveHref(AUTHOR.url);
   </div>
 
   <div class="border-t border-edge">
+    <div class="mx-auto max-w-(--container-content) px-6 pt-6 text-xs text-muted">
+      <p>{AFFILIATE_DISCLOSURE} <a href="/affiliate-disclosure/">How we make money</a>.</p>
+    </div>
     <div class="mx-auto max-w-(--container-content) px-6 py-6 text-xs text-muted flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
       <p>
         © {year} {SITE_NAME}. Words by{' '}

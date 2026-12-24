@@ -39,5 +39,11 @@ dog_extras: None stated by provider
 single_level: null
 walk_to_pub: null
 tags: []
+beach:
+  name: "Totland Bay"
+  walk: "About 300 metres in a straight line from the listing's map pin. That is our measurement, and the walk will be longer."
+  dog_rule: "Dogs allowed all year, with no exclusion zone."
+  summer_ban: false
+  guide: null
 featured: false
 ---

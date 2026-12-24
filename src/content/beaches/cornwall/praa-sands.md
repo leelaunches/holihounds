@@ -19,7 +19,6 @@ facilities:
   - Lifeguard in season
 nearest_pub: The Sandbar, Praa Sands (dog-friendly, on the beach)
 nearby_cottages:
-  - cornwall/signature-cove-lodge
   - cornwall/bowji
 image: https://images.unsplash.com/photo-1741705877378-124c4c259e30?w=800&h=550&fit=crop&q=80
 image_alt: Gently shelving south-coast sand at Praa Sands

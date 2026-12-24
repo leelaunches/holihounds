@@ -54,6 +54,7 @@ export const REGIONS: NavItem[] = [
  *  - Region 3 ✓ /yorkshire-dales/ + /cottages/, /beaches/, /pubs/
  */
 export const LIVE_ROUTES: ReadonlySet<string> = new Set([
+  '/affiliate-disclosure/',
   '/',
   '/cornwall/',
   '/cornwall/cottages/',
@@ -93,6 +94,7 @@ export const LIVE_ROUTES: ReadonlySet<string> = new Set([
   '/dog-friendly-cottages-pets-stay-free/',
   '/dog-friendly-short-breaks-uk/',
   '/dog-friendly-cottages-near-a-pub/',
+  '/dog-friendly-cottages-near-the-beach/',
   '/can-dogs-swim-in-windermere/',
   '/is-coniston-water-safe-for-dogs/',
   '/is-derwent-water-safe-for-dogs/',
@@ -147,4 +149,5 @@ export const FOOTER_UTILITY = [
   { name: 'About', href: '/about/' },
   { name: 'Contact', href: '/contact/' },
   { name: 'Privacy', href: '/privacy/' },
+  { name: 'Affiliate disclosure', href: '/affiliate-disclosure/' },
 ].filter((link) => LIVE_ROUTES.has(link.href));

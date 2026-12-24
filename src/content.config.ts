@@ -77,6 +77,27 @@ const listings = defineCollection({
      */
     walk_to_pub: z.string().nullable().default(null),
     /**
+     * Nearest walkable beach, surfaced on /dog-friendly-cottages-near-the-beach/.
+     * Set ONLY where a named beach is roughly a mile or less away and the
+     * provider (or a measured map distance, labelled as such) supports it. A
+     * "coast within a mile" feature flag is NOT enough: the Fernhill barns carry
+     * it and their own copy says the beach is a drive.
+     *  - walk: distance as stated, with the source made plain
+     *  - dog_rule: the dog rule at that beach, from the council's own list
+     *  - summer_ban: true if the nearest beach bans dogs for part of the summer
+     *  - guide: slug of our /beaches/<slug>/ page, when there is one
+     */
+    beach: z
+      .object({
+        name: z.string(),
+        walk: z.string(),
+        dog_rule: z.string(),
+        summer_ban: z.boolean(),
+        guide: z.string().nullable().default(null),
+      })
+      .nullable()
+      .default(null),
+    /**
      * Free-form tags used to surface a property on cross-cutting pages.
      * Current values:
      *  - 'hot-tub' — appears on /dog-friendly-hot-tub-lodges/

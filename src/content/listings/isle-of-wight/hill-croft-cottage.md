@@ -42,5 +42,11 @@ dog_extras: None stated by provider
 single_level: null
 walk_to_pub: Pub within a mile, listed as a feature by the provider
 tags: []
+beach:
+  name: "Reeth Bay (Castlehaven)"
+  walk: "One mile, as stated on the listing. Expect pebbles, boulders and rocks, with the beach itself reachable around low tide."
+  dog_rule: "Not among the areas with a summer exclusion zone."
+  summer_ban: false
+  guide: null
 featured: false
 ---

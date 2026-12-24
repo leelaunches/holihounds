@@ -30,5 +30,11 @@ enclosed_garden: null
 garden_note: Large lawned garden, but the listing doesn't explicitly state enclosure.
 dogs_allowed_in: Throughout the property
 dog_extras: Varies by property
+beach:
+  name: "Lansallos Cove"
+  walk: "A 15-minute walk down a wooded track, as stated on the listing"
+  dog_rule: "No council dog ban. It isn't on Cornwall Council's restricted-beach list, though private beaches can set their own rules, so read the sign."
+  summer_ban: false
+  guide: null
 featured: false
 ---

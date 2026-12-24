@@ -27,5 +27,11 @@ max_dogs: 2
 enclosed_garden: true
 dogs_allowed_in: Throughout the property
 dog_extras: Beds, bowls, treats, poop bags
+beach:
+  name: "Sennen Cove"
+  walk: "About half a mile down the hill"
+  dog_rule: "The main beach bans dogs 15 May to 30 September, 10am to 6pm. Neighbouring Gwenver has no ban."
+  summer_ban: true
+  guide: sennen-cove
 featured: true
 ---

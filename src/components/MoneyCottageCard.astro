@@ -14,9 +14,15 @@ interface Props {
   highlightLabel: string;
   /** The verified detail for that feature on this property. */
   highlightValue: string;
+  /** Optional second verified detail, e.g. the dog rule at the nearest beach. */
+  secondLabel?: string;
+  secondValue?: string;
+  /** Optional link shown under the second detail. */
+  secondHref?: string;
+  secondLinkText?: string;
 }
 
-const { listing: c, highlightLabel, highlightValue } = Astro.props;
+const { listing: c, highlightLabel, highlightValue, secondLabel, secondValue, secondHref, secondLinkText } = Astro.props;
 const slug = c.id.split('/').pop()!;
 
 // Full review lives on the regional cottages listicle, or the hot-tub money
@@ -39,6 +45,13 @@ const fullReviewHref = c.data.tags.includes('hot-tub')
       <span class="eyebrow text-forest">{highlightLabel}</span><br />
       {highlightValue}
     </p>
+    {secondLabel && secondValue && (
+      <p class="mt-3 text-sm">
+        <span class="eyebrow text-forest">{secondLabel}</span><br />
+        {secondValue}
+        {secondHref && <>{' '}<a href={secondHref} class="text-text">{secondLinkText}</a></>}
+      </p>
+    )}
     <p class="mt-3 text-sm text-muted">
       Sleeps {c.data.sleeps}
       {c.data.bedrooms && ` · ${c.data.bedrooms} bed${c.data.bedrooms === 1 ? '' : 's'}`}

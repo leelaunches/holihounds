@@ -35,5 +35,11 @@ dog_extras: None specified
 single_level: Detached bungalow — the listing states ground-floor facilities, so no internal stairs.
 tags: []
 walk_to_pub: "Pub and restaurant 180 yards"
+beach:
+  name: "Par Beach"
+  walk: "Half a mile, as stated on the listing"
+  dog_rule: "No council dog ban. It isn't on Cornwall Council's restricted-beach list, though private beaches can set their own rules, so read the sign."
+  summer_ban: false
+  guide: null
 featured: false
 ---

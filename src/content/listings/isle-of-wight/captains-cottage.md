@@ -40,5 +40,11 @@ dog_extras: None stated by provider
 single_level: null
 walk_to_pub: null
 tags: []
+beach:
+  name: "Shanklin"
+  walk: "A 10-minute stroll, as stated on the listing"
+  dog_rule: "Part of the beach is a dog exclusion zone from 1 May to 30 September. Check the council's zone map for which part."
+  summer_ban: true
+  guide: null
 featured: false
 ---

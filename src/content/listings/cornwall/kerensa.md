@@ -30,5 +30,11 @@ max_dogs: 2
 enclosed_garden: true
 dogs_allowed_in: Throughout the property
 dog_extras: Warm-water paw-rinse tap
+beach:
+  name: "St Ives Harbour Beach"
+  walk: "A few minutes' walk to the harbour"
+  dog_rule: "Dogs banned 1 July to 31 August, 10am to 6pm."
+  summer_ban: true
+  guide: null
 featured: true
 ---

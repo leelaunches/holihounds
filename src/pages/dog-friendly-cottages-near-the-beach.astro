@@ -1,0 +1,178 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Breadcrumbs from '~/components/Breadcrumbs.astro';
+import MoneyCottageCard from '~/components/MoneyCottageCard.astro';
+import AffiliateDisclosure from '~/components/AffiliateDisclosure.astro';
+import FAQ from '~/components/FAQ.astro';
+import AuthorByline from '~/components/AuthorByline.astro';
+import { article, breadcrumbList, faqPage, itemList } from '~/lib/schema';
+import { SITE_URL } from '~/lib/site';
+import { crumb } from '~/lib/nav';
+import { earningRank } from '~/lib/affiliate';
+import { isPlaceholder, pickHero } from '~/lib/images';
+
+// Driven off the explicit `beach` field. Grouped by the dog rule at the nearest
+// beach rather than by region, because that is what decides whether being near
+// the sand is any use with a dog in summer.
+const all = await getCollection('listings');
+type Listing = (typeof all)[number];
+
+const slugFor = (id: string) => id.split('/').pop()!;
+// Earning stock first, then listings with a photo ahead of placeholder cards.
+const byEarning = (a: Listing, b: Listing) =>
+  earningRank(a.data.affiliate_provider) - earningRank(b.data.affiliate_provider) ||
+  Number(isPlaceholder(a.data.image)) - Number(isPlaceholder(b.data.image)) ||
+  a.data.name.localeCompare(b.data.name);
+
+const nearBeach = all.filter((c) => c.data.beach != null).sort(byEarning);
+const yearRound = nearBeach.filter((c) => !c.data.beach!.summer_ban);
+const seasonal = nearBeach.filter((c) => c.data.beach!.summer_ban);
+const total = nearBeach.length;
+
+const groups = [
+  {
+    id: 'no-summer-ban',
+    title: 'Nearest beach open to dogs all summer',
+    intro:
+      'There is somewhere to walk the dog on the nearest beach in July and August. Where only one end is open to dogs, the card says which.',
+    items: yearRound,
+  },
+  {
+    id: 'summer-ban',
+    title: 'Nearest beach restricts dogs in summer',
+    intro:
+      'These suit autumn, winter and early spring best. In Cornwall the bans run 10am to 6pm, so early and evening walks still work in summer.',
+    items: seasonal,
+  },
+];
+
+const breadcrumbs = [
+  crumb('Home', '/'),
+  crumb('Cottages', '/cottages/'),
+  crumb('Near the beach', '/dog-friendly-cottages-near-the-beach/'),
+];
+
+const faqItems = [
+  {
+    question: 'What counts as "near the beach" on this list?',
+    answer:
+      'A named beach within about a mile. Most distances come from the property\'s own listing. Where a listing only says "a short stroll", we quote it and tell you no figure was given. A "coast within a mile" label is not enough to get on this page, because the coast can be a cliff or a harbour wall.',
+  },
+  {
+    question: 'Can I take my dog on the beach in summer?',
+    answer:
+      `It depends on the beach. ${yearRound.length} of these ${total} places have a nearest beach with at least a stretch open to dogs all summer. The other ${seasonal.length} have a seasonal restriction. Our guide to <a href="/when-are-dogs-allowed-on-the-beach/">when dogs are allowed on the beach</a> explains how the rules work.`,
+  },
+  {
+    question: 'When are dogs banned from beaches in Cornwall and on the Isle of Wight?',
+    answer:
+      "Cornwall Council's restricted beaches ban dogs from 10am to 6pm, either 1 July to 31 August or, on most award beaches, 15 May to 30 September. The Isle of Wight's exclusion zones run from 1 May to 30 September and cover parts of the main resort beaches. Orders can change, so check the sign when you arrive.",
+  },
+  {
+    question: 'Which of these is closest to the sand?',
+    answer:
+      'Of those with a distance on the listing, Polwen at Harlyn Bay, 0.2 miles by footpath. Harlyn allows dogs all year. Signature Cove Lodge is a seven-minute woodland walk from Kennack Sands, where the east beach is the year-round side.',
+  },
+];
+
+const pageUrl = '/dog-friendly-cottages-near-the-beach/';
+const pageTitle = `${total} dog-friendly cottages near the beach`;
+const pageDescription =
+  'Dog-friendly cottages within about a mile of the beach, with the walk and the summer dog ban stated for each. Cornwall and Isle of Wight. By Lee Launches.';
+
+const heroImage = pickHero(nearBeach.find((c) => pickHero(c.data.image) === c.data.image)?.data.image);
+
+const jsonLd = [
+  article({ headline: pageTitle, description: pageDescription, image: new URL(heroImage, SITE_URL).toString(), datePublished: '2026-12-23', url: pageUrl }),
+  faqPage(faqItems),
+  itemList([...yearRound, ...seasonal].map((l) => ({ name: l.data.name, url: `${pageUrl}#${slugFor(l.id)}` }))),
+  breadcrumbList(breadcrumbs),
+];
+---
+<BaseLayout title={pageTitle} description={pageDescription} image={heroImage} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-(--container-prose) px-6 py-12">
+    <Breadcrumbs items={breadcrumbs} emitSchema={false} />
+
+    <header class="mt-8 mb-8">
+      <p class="eyebrow">Cottages · near the beach</p>
+      <h1 class="display mt-3">{pageTitle}</h1>
+      <div class="mt-6"><AuthorByline /></div>
+    </header>
+
+    <div class="border-t border-b border-edge py-3 my-6"><AffiliateDisclosure /></div>
+
+    <div class="prose-reading space-y-4 text-lg">
+      <p>
+        These {total} dog-friendly cottages and lodges are all within about a mile of a beach, in Cornwall and on the Isle of Wight. For {yearRound.length} of them, the nearest beach has sand or shingle your dog can use all summer.
+      </p>
+      <p>
+        That second part is the one to check. A cottage five minutes from the sea is a poor choice for an August week if dogs are banned from the beach until 6pm, and booking sites rarely mention it. So each entry gives the walk and the dog rule together.
+      </p>
+    </div>
+
+    <nav aria-label="By beach dog rule" class="mt-12 border-t border-edge pt-8">
+      <p class="eyebrow mb-4">Jump to</p>
+      <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        {groups.map((g) => (<li><a href={`#${g.id}`} class="text-text">{g.title} ({g.items.length})</a></li>))}
+      </ul>
+    </nav>
+
+    {groups.map((g) => (
+      <section class="mt-16 border-t border-edge pt-12" id={g.id}>
+        <h2>{g.title}</h2>
+        <p class="prose-reading mt-4">{g.intro}</p>
+        <div class="mt-8 grid gap-6 sm:grid-cols-2">
+          {g.items.map((c) => (
+            <MoneyCottageCard
+              listing={c}
+              highlightLabel={`Walk to ${c.data.beach!.name}`}
+              highlightValue={c.data.beach!.walk}
+              secondLabel="Dogs on that beach"
+              secondValue={c.data.beach!.dog_rule}
+              secondHref={c.data.beach!.guide ? `/beaches/${c.data.beach!.guide}/` : undefined}
+              secondLinkText="Beach guide"
+            />
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="mt-20 border-t border-edge pt-12">
+      <h2>What to check before you book</h2>
+      <div class="prose-reading mt-6 space-y-4">
+        <p>
+          <strong>Match the beach to your dates.</strong> From October to April, none of the seasonal bans on this page apply, and the restricted beaches are as good as the rest. For July and August, start with the first group.
+        </p>
+        <p>
+          <strong>Look at the way down.</strong> Distance doesn't tell you about steps, boulders or a steep path. Steephill Cove and Reeth Bay both need more care than a flat promenade, which matters for an older dog. If stairs are a problem too, see our <a href="/dog-friendly-cottages-ground-floor/">ground-floor cottages</a>.
+        </p>
+        <p>
+          <strong>Plan for the sand coming back with you.</strong> Serena in Ryde has a hose and a ground-floor shower room, and Kerensa in St Ives has a warm-water tap for rinsing paws. There are more on our page of <a href="/dog-friendly-cottages-muddy-dogs/">cottages for muddy dogs</a>.
+        </p>
+        <p>
+          <strong>Trust the sign over any guide.</strong> We checked these rules in December 2026 against Cornwall Council's restricted-beach list and Isle of Wight Council's 2026 guidance. Councils can change them, and the notice at the beach is the one that counts.
+        </p>
+      </div>
+    </section>
+
+    <section class="mt-16 border-t border-edge pt-12">
+      <h2>Frequently asked questions</h2>
+      <FAQ items={faqItems} emitSchema={false} />
+    </section>
+
+    <section class="mt-16 border-t border-edge pt-12">
+      <h2>Related guides</h2>
+      <ul class="mt-4 grid gap-3 sm:grid-cols-2 text-sm">
+        <li><a href="/cornwall/beaches/">Dog-friendly beaches in Cornwall</a></li>
+        <li><a href="/when-are-dogs-allowed-on-the-beach/">When are dogs allowed on the beach?</a></li>
+        <li><a href="/isle-of-wight/cottages/">Dog-friendly cottages on the Isle of Wight</a></li>
+        <li><a href="/cornwall/cottages/">Dog-friendly cottages in Cornwall</a></li>
+        <li><a href="/dog-friendly-cottages-near-a-pub/">Cottages within a walk of a pub</a></li>
+        <li><a href="/dog-friendly-cottages-pets-stay-free/">Cottages where pets stay free</a></li>
+      </ul>
+    </section>
+
+    <section class="mt-16 border-t border-edge pt-12"><AuthorByline variant="full" /></section>
+  </article>
+</BaseLayout>

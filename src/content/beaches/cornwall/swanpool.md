@@ -18,7 +18,7 @@ facilities:
 nearest_pub: Dog-friendly café on the beach; pubs in Falmouth nearby
 nearby_cottages:
   - cornwall/the-stable-boskensoe-barns
-  - cornwall/signature-cove-lodge
+  - cornwall/gull-cottage
 image: https://images.unsplash.com/photo-1667666670938-4e89397d7c06?w=800&h=550&fit=crop&q=80
 image_alt: Sheltered sand-and-shingle town beach at Swanpool, Falmouth
 featured: false

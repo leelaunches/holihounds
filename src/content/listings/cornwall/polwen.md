@@ -28,5 +28,11 @@ dogs_allowed_in: Throughout the property
 dog_extras: None stated by provider — bring your own
 single_level: "Single-storey — all on one level"
 walk_to_pub: "Pub a 0.4-mile walk"
+beach:
+  name: "Harlyn Bay"
+  walk: "0.2 miles by direct footpath"
+  dog_rule: "Dogs allowed all year, with no seasonal ban."
+  summer_ban: false
+  guide: harlyn-bay
 featured: false
 ---

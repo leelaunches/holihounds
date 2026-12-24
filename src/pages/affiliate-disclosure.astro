@@ -1,0 +1,140 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Breadcrumbs from '~/components/Breadcrumbs.astro';
+import AuthorByline from '~/components/AuthorByline.astro';
+import { breadcrumbList } from '~/lib/schema';
+import { crumb } from '~/lib/nav';
+import { isTracked } from '~/lib/affiliate';
+
+const breadcrumbs = [crumb('Home', '/'), crumb('Affiliate disclosure', '/affiliate-disclosure/')];
+
+const all = await getCollection('listings');
+const total = all.length;
+const earning = all.filter((c) => isTracked(c.data.affiliate_provider)).length;
+const notEarning = total - earning;
+
+const byProvider = new Map<string, number>();
+for (const c of all) {
+  const k = c.data.affiliate_provider ?? 'no provider';
+  byProvider.set(k, (byProvider.get(k) ?? 0) + 1);
+}
+const LABEL: Record<string, string> = {
+  'hoseasons': 'Hoseasons',
+  'cottages.com': 'cottages.com',
+  'sykes': 'Sykes Holiday Cottages',
+  'aspects-holidays': 'Aspects Holidays',
+  'kernock-cottages': 'Kernock Cottages',
+  'no provider': 'No booking partner',
+};
+const providers = [...byProvider.entries()]
+  .map(([k, n]) => ({ key: k, label: LABEL[k] ?? k, count: n, paid: isTracked(k === 'no provider' ? null : k) }))
+  .sort((a, b) => (a.paid === b.paid ? b.count - a.count : a.paid ? -1 : 1));
+
+const pageUrl = '/affiliate-disclosure/';
+const pageTitle = 'Affiliate disclosure';
+// 149 chars
+const pageDescription =
+  'How Holihounds makes money — which booking partners pay us, which do not, and how that does and does not affect what appears on the site.';
+
+const lastUpdated = '24 December 2026';
+const jsonLd = [breadcrumbList(breadcrumbs)];
+---
+<BaseLayout title={pageTitle} description={pageDescription} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-(--container-prose) px-6 py-12">
+    <Breadcrumbs items={breadcrumbs} emitSchema={false} />
+
+    <header class="mt-8 mb-6">
+      <h1 class="font-serif text-3xl md:text-4xl text-ink">Affiliate disclosure</h1>
+      <p class="mt-3 text-muted">
+        Holihounds earns commission on some bookings. This page explains exactly how, so you can weigh
+        what you read here accordingly.
+      </p>
+      <AuthorByline />
+      <p class="mt-2 text-xs text-muted">Last updated {lastUpdated}.</p>
+    </header>
+
+    <section class="prose-holi">
+      <h2>The short version</h2>
+      <p>
+        Some links on this site are affiliate links. If you click one and go on to book, the booking
+        company pays us a small commission. It costs you nothing extra and it does not change the price
+        you pay.
+      </p>
+
+      <h2>Who pays us, and who doesn't</h2>
+      <p>
+        We currently list {total} properties. Of those, {earning} are with companies that pay us
+        commission and {notEarning} are not. We keep the non-paying ones because they are a genuine
+        match for what the page is about, and taking them out would make the page less useful.
+      </p>
+      <ul>
+        {providers.map((p) => (
+          <li>
+            <strong>{p.label}</strong> — {p.count} {p.count === 1 ? 'property' : 'properties'}.{' '}
+            {p.paid ? 'Pays us commission.' : 'Does not pay us — listed on merit only.'}
+          </li>
+        ))}
+      </ul>
+      <p>
+        Commission from the paying partners is handled through the Awin affiliate network. We are not
+        owned by, or part of, any booking company.
+      </p>
+
+      <h2>How this affects what you see — honestly</h2>
+      <p>
+        Two things you should know, because most sites in this category don't say them out loud.
+      </p>
+      <p>
+        <strong>Ordering.</strong> On listing pages, properties from partners who pay us are shown before
+        those who don't. Within each of those two groups the order is editorial. So the sequence is not
+        purely a quality ranking, and you should read down the whole page rather than assuming the top
+        entry is the best one for you.
+      </p>
+      <p>
+        <strong>Inclusion.</strong> Commission does not decide whether a property appears. Every property
+        here was checked against its own live listing, and a property is included or excluded on whether
+        it genuinely fits the page — which is why {notEarning} of the {total} earn us nothing at all.
+      </p>
+
+      <h2>What we check, and what we won't do</h2>
+      <ul>
+        <li>
+          Dog details — the number of dogs allowed, the pet charge, whether the garden is actually
+          enclosed, stairs and access — are taken from the property's own live listing, not from
+          marketing copy.
+        </li>
+        <li>
+          Where a listing doesn't state something, we say it isn't stated rather than guessing or
+          filling the gap with something plausible.
+        </li>
+        <li>
+          Where a provider's own wording is vague or carries a caveat, we quote the caveat instead of
+          rounding it up into a selling point.
+        </li>
+        <li>
+          We don't accept payment for a review, a position on a page, or a particular opinion, and we
+          don't publish a photograph that isn't genuinely of the property. Where we have no honest
+          photograph, we show a plainly labelled illustration instead.
+        </li>
+      </ul>
+
+      <h2>Prices</h2>
+      <p>
+        Prices and availability shown here are indicative and change constantly. Always check the
+        current price, the pet policy and the booking terms on the booking company's own page before
+        you book. Their terms apply to your booking, not ours.
+      </p>
+
+      <h2>Questions</h2>
+      <p>
+        If anything here is unclear, or you think we've got a property's details wrong, please
+        <a href="/contact/">get in touch</a> — corrections are welcome and we'd rather know.
+      </p>
+      <p>
+        See also our <a href="/privacy/">privacy policy</a>, which covers what happens to data when you
+        click through to a booking partner.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

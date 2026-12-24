@@ -31,5 +31,11 @@ garden_note: Not stated by the provider — worth confirming at booking if you n
 dogs_allowed_in: Not stated by provider
 dog_extras: None specified
 tags: []
+beach:
+  name: "Swanpool and Maenporth"
+  walk: "One mile to either, as stated on the listing"
+  dog_rule: "Both ban dogs 1 July to 31 August, 10am to 6pm. Early and evening walks are fine."
+  summer_ban: true
+  guide: swanpool
 featured: false
 ---

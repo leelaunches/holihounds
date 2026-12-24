@@ -40,5 +40,11 @@ dog_extras: None stated by provider
 single_level: Single-level — all four bedrooms and every living space are on the ground floor, with no internal stairs
 walk_to_pub: Pub within a mile, listed as a feature by the provider
 tags: []
+beach:
+  name: "Steephill Cove"
+  walk: "\"A short stroll\" in the listing's words, with no distance given. The last stretch is a steep footpath."
+  dog_rule: "Dogs allowed all year. The cove is small, so the council suggests it for well-controlled dogs."
+  summer_ban: false
+  guide: null
 featured: false
 ---
